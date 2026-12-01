@@ -473,6 +473,9 @@
   <string name="settings_channel_list">Csatornalista</string>
   <string name="settings_security">Biztonság</string>
   <string name="settings_integrations">Integrációk</string>
+  <string name="settings_channel_height_compact">Kompakt</string>
+  <string name="settings_channel_height_standard">Normál</string>
+  <string name="settings_channel_height_large">Nagy</string>
 
   <string name="details_general">Általános</string>
   <string name="details_schedule">Hét</string>

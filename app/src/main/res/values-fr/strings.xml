@@ -460,6 +460,9 @@
   <string name="settings_channel_list">Liste des canaux</string>
   <string name="settings_security">Sécurité</string>
   <string name="settings_integrations">Intégrations</string>
+  <string name="settings_channel_height_compact">Compact</string>
+  <string name="settings_channel_height_standard">Standard</string>
+  <string name="settings_channel_height_large">Grand</string>
 
   <string name="details_general">Informations générales</string>
   <string name="details_schedule">Semaine</string>

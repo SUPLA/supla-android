@@ -474,6 +474,9 @@
   <string name="settings_channel_list">Zoznam kanálov</string>
   <string name="settings_security">Zabezpečenie</string>
   <string name="settings_integrations">Integrácie</string>
+  <string name="settings_channel_height_compact">Kompaktný</string>
+  <string name="settings_channel_height_standard">Štandardný</string>
+  <string name="settings_channel_height_large">Veľký</string>
 
   <string name="details_general">Všeobecné</string>
   <string name="details_schedule">Týždeň</string>

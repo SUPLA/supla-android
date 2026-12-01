@@ -144,6 +144,7 @@ fun RowScope.IconItem(
   enabled: Boolean,
   active: Boolean,
   boxSize: BoxSize,
+  description: String? = null,
   onClick: () -> Unit
 ) {
   val textModifier =
@@ -159,7 +160,8 @@ fun RowScope.IconItem(
       .clickable(enabled = !active && enabled) { onClick() }
       .padding(horizontal = 8.dp, vertical = 8.dp)
       .let { if (boxSize == BoxSize.Identical) it.weight(1f) else it }
-      .fillMaxHeight()
+      .fillMaxHeight(),
+    contentDescription = description
   )
 }
 
