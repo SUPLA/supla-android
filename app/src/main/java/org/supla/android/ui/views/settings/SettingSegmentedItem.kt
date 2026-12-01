@@ -17,10 +17,12 @@ package org.supla.android.ui.views.settings
  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import org.supla.android.R
+import org.supla.android.core.ui.theme.Distance
 import org.supla.android.core.ui.theme.SuplaTheme
 import org.supla.android.tools.SuplaPreview
 import org.supla.android.ui.views.BoxSize
@@ -38,7 +40,10 @@ fun SettingsColumnScope.SettingSegmentedItem(
 ) {
   val items = options.mapIndexed { index, option -> SettingSegmentOption(index, LocalizedString.Constant(option)) }
 
-  SettingRow(modifier = modifier) {
+  SettingRow(
+    modifier = modifier,
+    horizontalArrangement = Arrangement.spacedBy(Distance.default)
+  ) {
     SettingLabel(label, modifier = Modifier.weight(1f))
     SegmentedComponent(
       items = items,

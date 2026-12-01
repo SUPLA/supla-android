@@ -46,6 +46,7 @@ import org.supla.android.features.captionchangedialog.CaptionChangeDialogState
 import org.supla.android.features.captionchangedialog.Dialog
 import org.supla.android.main.scaffold.screenPaddings
 import org.supla.android.tools.SuplaPreview
+import org.supla.android.ui.dialogs.AlertDialog
 import org.supla.android.ui.dialogs.AuthorizationDialog
 import org.supla.android.ui.dialogs.AuthorizationDialogScope
 import org.supla.android.ui.dialogs.AuthorizationDialogState
@@ -68,6 +69,7 @@ interface ScheduleListScope : AuthorizationDialogScope, CaptionChangeDialogScope
   fun onTitleLongClick(schedule: ScheduleVo)
   fun onTryAgain()
   fun onRefresh()
+  fun onCancelErrorDialog()
 }
 
 @Composable
@@ -98,9 +100,9 @@ fun ScheduleListScope.View(viewState: ScheduleListViewState) {
           message = R.string.schedules_login_required,
           onTryAgainClick = ::onTryAgain
         )
-      } else if (viewState.items.isNullOrEmpty()) {
+      } else if (viewState.items?.isEmpty() == true) {
         EmptyListInfoView(modifier = Modifier.align(Alignment.Center))
-      } else {
+      } else if (viewState.items != null) {
         List(viewState.items)
       }
 
@@ -114,6 +116,16 @@ fun ScheduleListScope.View(viewState: ScheduleListViewState) {
 
     viewState.captionChangeDialogState?.let { Dialog(it) }
     viewState.authorizationDialogState?.let { AuthorizationDialog(it) }
+    viewState.errorDialogState?.let {
+      AlertDialog(
+        title = it.title(),
+        message = it.message(),
+        positiveButtonTitle = null,
+        negativeButtonTitle = stringResource(R.string.ok),
+        onDismiss = { onCancelErrorDialog() },
+        onNegativeClick = { onCancelErrorDialog() }
+      )
+    }
   }
 }
 
@@ -130,7 +142,7 @@ private fun ScheduleListScope.List(items: List<ScheduleVo>) {
       Column(
         modifier = Modifier
           .weight(1f)
-          .then(if (item.lastExecution != null || item.nextExecution != null) Modifier.padding(bottom = Distance.tiny) else Modifier)
+          .padding(bottom = Distance.tiny)
       ) {
         SettingLabel(
           label = item.caption(),
@@ -142,12 +154,9 @@ private fun ScheduleListScope.List(items: List<ScheduleVo>) {
             )
             .then(if (item.lastExecution != null || item.nextExecution != null) Modifier.padding(bottom = Distance.tiny) else Modifier)
         )
-        item.lastExecution?.let {
-          ScheduleExecutionView(it, R.string.schedule_last_execution, dateFormatter, showResult = true)
-        }
-        item.nextExecution?.let {
-          ScheduleExecutionView(it, R.string.schedule_next_execution, dateFormatter)
-        }
+
+        ScheduleExecutionView(item.lastExecution, R.string.schedule_last_execution, dateFormatter, showResult = true)
+        ScheduleExecutionView(item.nextExecution, R.string.schedule_next_execution, dateFormatter)
       }
 
       Switch(
@@ -160,19 +169,20 @@ private fun ScheduleListScope.List(items: List<ScheduleVo>) {
 
 @Composable
 private fun ScheduleExecutionView(
-  execution: ScheduleExecutionVo,
+  execution: ScheduleExecutionVo?,
   labelRes: Int,
   dateFormatter: DateFormatter,
   showResult: Boolean = false
 ) {
-  val timestamp = execution.plannedTimestamp ?: return
+  val timestamp = execution?.plannedTimestamp
 
   Row(
     horizontalArrangement = Arrangement.spacedBy(Distance.tiny)
   ) {
-    SettingDescription(stringResource(labelRes, formatScheduleTimestamp(timestamp, dateFormatter)))
+    val formatedTimestamp = timestamp?.let { formatScheduleTimestamp(it, dateFormatter) } ?: "-"
+    SettingDescription(stringResource(labelRes, formatedTimestamp))
     if (showResult) {
-      execution.failed?.let { failed ->
+      execution?.failed?.let { failed ->
         Text(
           text = stringResource(if (failed) R.string.notifications_inactive else R.string.notifications_active),
           style = MaterialTheme.typography.bodySmall,
@@ -236,6 +246,7 @@ private object PreviewScheduleListScope : ScheduleListScope {
   override fun onStateChange(state: AuthorizationDialogState) {}
   override fun onTryAgain() {}
   override fun onRefresh() {}
+  override fun onCancelErrorDialog() {}
   override fun onCaptionChangeDismiss() {}
   override fun onStateChange(state: CaptionChangeDialogState) {}
   override fun onCaptionChangeConfirmed() {}

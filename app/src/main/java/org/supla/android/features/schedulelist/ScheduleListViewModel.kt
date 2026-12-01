@@ -19,6 +19,7 @@ package org.supla.android.features.schedulelist
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.subjects.PublishSubject
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.rx3.await
@@ -93,7 +94,7 @@ class ScheduleListViewModel @Inject constructor(
           }
           schedulesReloadSubject.onNext(Unit)
         } catch (error: Exception) {
-          handleScheduleLoadingError(error)
+          handleScheduleChangeError(error)
         }
       }
     }
@@ -198,11 +199,15 @@ class ScheduleListViewModel @Inject constructor(
   }
 
   override fun onTryAgain() {
-    schedulesReloadSubject.onNext(Unit)
+    loadSchedulesOrShowAuthorization()
   }
 
   override fun onRefresh() {
-    schedulesReloadSubject.onNext(Unit)
+    loadSchedulesOrShowAuthorization()
+  }
+
+  override fun onCancelErrorDialog() {
+    updateState { it.copy(errorDialogState = null) }
   }
 
   override fun onAuthorize(userName: String, password: String) {
@@ -267,7 +272,14 @@ class ScheduleListViewModel @Inject constructor(
 
   private fun observeSchedulesReloads() {
     schedulesReloadSubject
-      .debounce(3, TimeUnit.SECONDS, threading.schedulers.computation)
+      .filter { profileId != null }
+      .publish { shared ->
+        // To avoid 3 secs gap when opening screen
+        Observable.merge(
+          shared.take(1),
+          shared.skip(1).debounce(3, TimeUnit.SECONDS, threading.schedulers.computation)
+        )
+      }
       .subscribeBy(onNext = { loadSchedulesOrShowAuthorization() })
       .disposeBySelf()
   }
@@ -280,6 +292,27 @@ class ScheduleListViewModel @Inject constructor(
       showAuthorizationDialog()
     } else {
       updateState { it.copy(loading = false, loadingError = true) }
+    }
+  }
+
+  private suspend fun handleScheduleChangeError(error: Exception) {
+    Timber.e(error, "Changing schedule state failed")
+    if (error is HttpException && error.code() == 401) {
+      threading.io { cloudApiTokenProvider.clean() }
+      updateState { it.copy(loading = false, loadingError = false) }
+      showAuthorizationDialog()
+    } else {
+      schedulesReloadSubject.onNext(Unit)
+      updateState {
+        it.copy(
+          loading = false,
+          loadingError = false,
+          errorDialogState = RequestErrorDialogState(
+            title = localizedString(R.string.form_error),
+            message = localizedString(ScheduleChangeErrorParser.messageResource(error))
+          )
+        )
+      }
     }
   }
 

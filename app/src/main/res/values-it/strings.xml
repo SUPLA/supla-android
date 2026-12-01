@@ -461,9 +461,6 @@
   <string name="settings_channel_list">Elenco canali</string>
   <string name="settings_security">Sicurezza</string>
   <string name="settings_integrations">Integrazioni</string>
-  <string name="settings_channel_height_compact">Compatto</string>
-  <string name="settings_channel_height_standard">Standard</string>
-  <string name="settings_channel_height_large">Grande</string>
 
   <string name="details_general">Generali</string>
   <string name="details_schedule">Settimana</string>
@@ -782,6 +779,14 @@
   <string name="schedule_last_execution">Ultima esecuzione: %1$s</string>
   <string name="schedule_next_execution">Prossima esecuzione: %1$s</string>
   <string name="schedules_login_required">Accesso richiesto</string>
+  <string name="schedule_change_error_device_disabled">Impossibile attivare la programmazione perché il dispositivo è disabilitato.</string>
+  <string name="schedule_change_error_no_upcoming_execution">La programmazione non ha esecuzioni future. Controlla le date di inizio e fine.</string>
+  <string name="schedule_change_error_invalid_timing">La regola di ripetizione o la data di esecuzione della programmazione non è valida. Controlla le impostazioni.</string>
+  <string name="schedule_change_error_invalid_configuration">La configurazione o l’azione della programmazione non è valida. Controlla le impostazioni.</string>
+  <string name="schedule_change_error_forbidden">Non hai l’autorizzazione per modificare questa programmazione.</string>
+  <string name="schedule_change_error_not_found">Questa programmazione o il relativo dispositivo non è più disponibile. Aggiorna l’elenco e riprova.</string>
+  <string name="schedule_change_error_valve_manually_closed">Questa valvola è stata chiusa manualmente. Aprila manualmente prima di attivare la programmazione.</string>
+  <string name="schedule_change_error_generic">Impossibile modificare lo stato della programmazione. Riprova.</string>
   <string name="nfc_list_add">Aggiungi tag NFC</string>
   <string name="edit_nfc_tag_name">Nome del tag</string>
   <string name="call_nfc_action_calling">Esecuzione azione</string>

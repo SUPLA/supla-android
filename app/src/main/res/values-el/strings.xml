@@ -469,9 +469,6 @@
   <string name="settings_channel_list">Λίστα καναλιών</string>
   <string name="settings_security">Ασφάλεια</string>
   <string name="settings_integrations">Ενσωματώσεις</string>
-  <string name="settings_channel_height_compact">Συμπαγές</string>
-  <string name="settings_channel_height_standard">Τυπικό</string>
-  <string name="settings_channel_height_large">Μεγάλο</string>
 
   <string name="details_general">Γενικά</string>
   <string name="details_schedule">Εβδομάδα</string>
@@ -761,6 +758,14 @@
   <string name="schedule_last_execution">Τελευταία εκτέλεση: %1$s</string>
   <string name="schedule_next_execution">Επόμενη εκτέλεση: %1$s</string>
   <string name="schedules_login_required">Απαιτείται σύνδεση</string>
+  <string name="schedule_change_error_device_disabled">Δεν είναι δυνατή η ενεργοποίηση του προγράμματος επειδή η συσκευή είναι απενεργοποιημένη.</string>
+  <string name="schedule_change_error_no_upcoming_execution">Το πρόγραμμα δεν έχει προγραμματισμένη επόμενη εκτέλεση. Ελέγξτε τις ημερομηνίες έναρξης και λήξης.</string>
+  <string name="schedule_change_error_invalid_timing">Ο κανόνας επανάληψης ή η ημερομηνία εκτέλεσης του προγράμματος δεν είναι έγκυρα. Ελέγξτε τις ρυθμίσεις του.</string>
+  <string name="schedule_change_error_invalid_configuration">Η διαμόρφωση ή η ενέργεια του προγράμματος δεν είναι έγκυρη. Ελέγξτε τις ρυθμίσεις του.</string>
+  <string name="schedule_change_error_forbidden">Δεν έχετε δικαίωμα να αλλάξετε αυτό το πρόγραμμα.</string>
+  <string name="schedule_change_error_not_found">Αυτό το πρόγραμμα ή η συσκευή του δεν είναι πλέον διαθέσιμα. Ανανεώστε τη λίστα και δοκιμάστε ξανά.</string>
+  <string name="schedule_change_error_valve_manually_closed">Αυτή η βαλβίδα έκλεισε χειροκίνητα. Ανοίξτε την χειροκίνητα πριν ενεργοποιήσετε το πρόγραμμα.</string>
+  <string name="schedule_change_error_generic">Δεν ήταν δυνατή η αλλαγή της κατάστασης του προγράμματος. Δοκιμάστε ξανά.</string>
   <string name="nfc_list_add">Προσθήκη ετικέτας NFC</string>
   <string name="edit_nfc_tag_name">Όνομα ετικέτας</string>
   <string name="call_nfc_action_calling">Εκτέλεση ενέργειας</string>

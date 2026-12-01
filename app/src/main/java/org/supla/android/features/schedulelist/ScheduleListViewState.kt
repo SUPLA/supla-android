@@ -21,6 +21,7 @@ import org.supla.android.features.captionchangedialog.CaptionChangeDialogState
 import org.supla.android.ui.dialogs.AuthorizationDialogState
 import org.supla.android.ui.dialogs.authorize.AuthorizationModelState
 import org.supla.android.usecases.schedule.ScheduleVo
+import org.supla.core.shared.infrastructure.LocalizedString
 
 data class ScheduleListViewState(
   val items: List<ScheduleVo>? = null,
@@ -29,5 +30,11 @@ data class ScheduleListViewState(
   val captionChangeDialogState: CaptionChangeDialogState? = null,
   val authorizationUserName: String? = null,
   val authorizationIsCloudAccount: Boolean? = null,
+  val errorDialogState: RequestErrorDialogState? = null,
   override val authorizationDialogState: AuthorizationDialogState? = null
 ) : AuthorizationModelState()
+
+data class RequestErrorDialogState(
+  val title: LocalizedString,
+  val message: LocalizedString
+)

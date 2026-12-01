@@ -17,6 +17,7 @@ package org.supla.android.ui.views
  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +25,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -65,6 +67,29 @@ fun <T : SegmentedComponentItem> SegmentedComponent(
   boxSize: BoxSize = BoxSize.Identical,
   onClick: (T) -> Unit = {}
 ) {
+  SegmentedComponent(
+    items = items,
+    modifier = modifier,
+    boxSize = boxSize,
+    composable = { item ->
+      TextItem(
+        item = item,
+        enabled = enabled,
+        active = activeItem == item,
+        boxSize = boxSize,
+        onClick = onClick
+      )
+    }
+  )
+}
+
+@Composable
+fun <T> SegmentedComponent(
+  items: List<T>,
+  modifier: Modifier = Modifier,
+  boxSize: BoxSize = BoxSize.Identical,
+  composable: @Composable RowScope.(item: T) -> Unit
+) {
   Row(
     verticalAlignment = Alignment.CenterVertically,
     modifier = modifier
@@ -74,31 +99,68 @@ fun <T : SegmentedComponentItem> SegmentedComponent(
     horizontalArrangement = if (boxSize == BoxSize.Custom) Arrangement.SpaceEvenly else Arrangement.Start
   ) {
     items.forEachIndexed { index, item ->
-      val textModifier = if (activeItem == item) {
-        Modifier
-          .background(colorResource(id = R.color.field_background), shape = RoundedCornerShape(6.dp))
-      } else {
-        Modifier
-      }
 
-      Text(
-        text = item.label(),
-        style = MaterialTheme.typography.bodyMedium.copy(
-          color = if (enabled) MaterialTheme.colorScheme.onBackground else colorResource(id = R.color.item_unselected),
-          textAlign = TextAlign.Center
-        ),
-        modifier = textModifier
-          .clickable(enabled = activeItem != item && enabled) { onClick(item) }
-          .padding(horizontal = 8.dp, vertical = 8.dp)
-          .let { if (boxSize == BoxSize.Identical) it.weight(1f) else it }
-          .fillMaxHeight()
-      )
+      composable(item)
 
       if (index < items.size - 1) {
         Spacer(modifier = Modifier.width(Distance.tiny))
       }
     }
   }
+}
+
+@Composable
+fun <T : SegmentedComponentItem> RowScope.TextItem(
+  item: T,
+  enabled: Boolean,
+  active: Boolean,
+  boxSize: BoxSize,
+  onClick: (T) -> Unit
+) {
+  val textModifier =
+    if (active) {
+      Modifier.background(colorResource(id = R.color.field_background), shape = RoundedCornerShape(6.dp))
+    } else {
+      Modifier
+    }
+
+  Text(
+    text = item.label(),
+    style = MaterialTheme.typography.bodyMedium.copy(
+      color = if (enabled) MaterialTheme.colorScheme.onBackground else colorResource(id = R.color.item_unselected),
+      textAlign = TextAlign.Center
+    ),
+    modifier = textModifier
+      .clickable(enabled = !active && enabled) { onClick(item) }
+      .padding(horizontal = 8.dp, vertical = 8.dp)
+      .let { if (boxSize == BoxSize.Identical) it.weight(1f) else it }
+      .fillMaxHeight()
+  )
+}
+
+@Composable
+fun RowScope.IconItem(
+  @DrawableRes drawableItem: Int,
+  enabled: Boolean,
+  active: Boolean,
+  boxSize: BoxSize,
+  onClick: () -> Unit
+) {
+  val textModifier =
+    if (active) {
+      Modifier.background(colorResource(id = R.color.field_background), shape = RoundedCornerShape(6.dp))
+    } else {
+      Modifier
+    }
+
+  Image(
+    drawableId = drawableItem,
+    modifier = textModifier
+      .clickable(enabled = !active && enabled) { onClick() }
+      .padding(horizontal = 8.dp, vertical = 8.dp)
+      .let { if (boxSize == BoxSize.Identical) it.weight(1f) else it }
+      .fillMaxHeight()
+  )
 }
 
 @SuplaPreview

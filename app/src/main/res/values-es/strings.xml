@@ -461,9 +461,6 @@
   <string name="settings_channel_list">Lista de canales</string>
   <string name="settings_security">Seguridad</string>
   <string name="settings_integrations">Integraciones</string>
-  <string name="settings_channel_height_compact">Compacto</string>
-  <string name="settings_channel_height_standard">Estándar</string>
-  <string name="settings_channel_height_large">Grande</string>
 
   <string name="details_general">General</string>
   <string name="details_schedule">Semana</string>
@@ -752,6 +749,14 @@
   <string name="schedule_last_execution">Última ejecución: %1$s</string>
   <string name="schedule_next_execution">Próxima ejecución: %1$s</string>
   <string name="schedules_login_required">Se requiere iniciar sesión</string>
+  <string name="schedule_change_error_device_disabled">No se puede activar la programación porque el dispositivo está desactivado.</string>
+  <string name="schedule_change_error_no_upcoming_execution">La programación no tiene próximas ejecuciones. Comprueba las fechas de inicio y fin.</string>
+  <string name="schedule_change_error_invalid_timing">La regla de repetición o la fecha de ejecución no es válida. Comprueba los ajustes de la programación.</string>
+  <string name="schedule_change_error_invalid_configuration">La configuración o la acción de la programación no es válida. Comprueba sus ajustes.</string>
+  <string name="schedule_change_error_forbidden">No tienes permiso para cambiar esta programación.</string>
+  <string name="schedule_change_error_not_found">Esta programación o su dispositivo ya no están disponibles. Actualiza la lista e inténtalo de nuevo.</string>
+  <string name="schedule_change_error_valve_manually_closed">Esta válvula se cerró manualmente. Ábrela manualmente antes de activar la programación.</string>
+  <string name="schedule_change_error_generic">No se pudo cambiar el estado de la programación. Inténtalo de nuevo.</string>
   <string name="nfc_list_add">Añadir etiqueta NFC</string>
   <string name="edit_nfc_tag_name">Nombre de la etiqueta</string>
   <string name="call_nfc_action_calling">Realizando acción</string>

@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import org.supla.android.R
 import org.supla.android.core.ui.theme.Distance
 import org.supla.android.core.ui.theme.SuplaTheme
-import org.supla.android.ui.views.settings.ChannelHeightOption
 import org.supla.android.ui.views.settings.SettingChannelHeightItem
 import org.supla.android.ui.views.settings.SettingCheckboxItem
 import org.supla.android.ui.views.settings.SettingNavigationItem
@@ -56,11 +55,7 @@ fun SettingsViewScope.View(state: SettingsViewState) {
       item {
         SettingChannelHeightItem(
           label = stringResource(R.string.cfg_channel_height),
-          options = listOf(
-            ChannelHeightOption(stringResource(R.string.settings_channel_height_compact), R.drawable.channel_height_small),
-            ChannelHeightOption(stringResource(R.string.settings_channel_height_standard), R.drawable.channel_height_normal),
-            ChannelHeightOption(stringResource(R.string.settings_channel_height_large), R.drawable.channel_height_big)
-          ),
+          options = listOf(R.drawable.channel_height_small, R.drawable.channel_height_normal, R.drawable.channel_height_big),
           selectedIndex = state.channelHeight.position(),
           onOptionSelected = ::onChannelHeightChanged
         )

@@ -439,9 +439,6 @@
   <string name="settings_channel_list">Kanalliste</string>
   <string name="settings_security">Sicherheit</string>
   <string name="settings_integrations">Integrationen</string>
-  <string name="settings_channel_height_compact">Kompakt</string>
-  <string name="settings_channel_height_standard">Standard</string>
-  <string name="settings_channel_height_large">Groß</string>
 
   <string name="details_general">Allgemein</string>
   <string name="details_timer">Timer</string>
@@ -831,6 +828,14 @@
   <string name="schedule_last_execution">Letzte Ausführung: %1$s</string>
   <string name="schedule_next_execution">Nächste Ausführung: %1$s</string>
   <string name="schedules_login_required">Anmeldung erforderlich</string>
+  <string name="schedule_change_error_device_disabled">Der Zeitplan kann nicht aktiviert werden, weil das Gerät deaktiviert ist.</string>
+  <string name="schedule_change_error_no_upcoming_execution">Für den Zeitplan ist keine zukünftige Ausführung geplant. Prüfen Sie Start- und Enddatum.</string>
+  <string name="schedule_change_error_invalid_timing">Die Wiederholungsregel oder das Ausführungsdatum des Zeitplans ist ungültig. Prüfen Sie die Einstellungen.</string>
+  <string name="schedule_change_error_invalid_configuration">Die Konfiguration oder Aktion des Zeitplans ist ungültig. Prüfen Sie die Einstellungen.</string>
+  <string name="schedule_change_error_forbidden">Sie sind nicht berechtigt, diesen Zeitplan zu ändern.</string>
+  <string name="schedule_change_error_not_found">Dieser Zeitplan oder sein Gerät ist nicht mehr verfügbar. Aktualisieren Sie die Zeitplanliste und versuchen Sie es erneut.</string>
+  <string name="schedule_change_error_valve_manually_closed">Dieses Ventil wurde manuell geschlossen. Öffnen Sie es manuell, bevor Sie den Zeitplan aktivieren.</string>
+  <string name="schedule_change_error_generic">Der Zeitplanstatus konnte nicht geändert werden. Bitte versuchen Sie es erneut.</string>
   <string name="nfc_list_add">NFC-Tag hinzufügen</string>
   <string name="edit_nfc_tag_name">Tag-Name</string>
   <string name="call_nfc_action_calling">Aktion wird ausgeführt</string>

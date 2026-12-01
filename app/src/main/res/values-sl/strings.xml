@@ -471,9 +471,6 @@
   <string name="settings_channel_list">Seznam kanalov</string>
   <string name="settings_security">Varnost</string>
   <string name="settings_integrations">Integracije</string>
-  <string name="settings_channel_height_compact">Kompaktno</string>
-  <string name="settings_channel_height_standard">Standardno</string>
-  <string name="settings_channel_height_large">Veliko</string>
 
   <string name="details_general">Splošno</string>
   <string name="details_schedule">Teden</string>
@@ -768,6 +765,14 @@
   <string name="schedule_last_execution">Zadnja izvedba: %1$s</string>
   <string name="schedule_next_execution">Naslednja izvedba: %1$s</string>
   <string name="schedules_login_required">Potrebna je prijava</string>
+  <string name="schedule_change_error_device_disabled">Urnika ni mogoče vklopiti, ker je naprava izklopljena.</string>
+  <string name="schedule_change_error_no_upcoming_execution">Urnik nima načrtovanih prihodnjih izvedb. Preverite začetni in končni datum.</string>
+  <string name="schedule_change_error_invalid_timing">Pravilo ponavljanja ali datum izvedbe urnika ni veljaven. Preverite nastavitve urnika.</string>
+  <string name="schedule_change_error_invalid_configuration">Konfiguracija ali dejanje urnika ni veljavno. Preverite nastavitve.</string>
+  <string name="schedule_change_error_forbidden">Nimate dovoljenja za spreminjanje tega urnika.</string>
+  <string name="schedule_change_error_not_found">Ta urnik ali njegova naprava ni več na voljo. Osvežite seznam in poskusite znova.</string>
+  <string name="schedule_change_error_valve_manually_closed">Ta ventil je bil zaprt ročno. Pred vklopom urnika ga odprite ročno.</string>
+  <string name="schedule_change_error_generic">Stanja urnika ni bilo mogoče spremeniti. Poskusite znova.</string>
   <string name="nfc_list_add">Dodaj oznako NFC</string>
   <string name="edit_nfc_tag_name">Ime oznake</string>
   <string name="call_nfc_action_calling">Izvajanje dejanja</string>
