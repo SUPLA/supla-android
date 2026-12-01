@@ -863,13 +863,13 @@
   <string name="schedule_last_execution">Ostatnie wykonanie: %1$s</string>
   <string name="schedule_next_execution">Następne wykonanie: %1$s</string>
   <string name="schedules_login_required">Dostęp wymaga zalogowania</string>
-  <string name="schedule_change_error_device_disabled">Nie można włączyć harmonogramu, ponieważ przypisane do niego urządzenie jest wyłączone.</string>
-  <string name="schedule_change_error_no_upcoming_execution">Nie można włączyć harmonogramu, ponieważ nie ma on zaplanowanych przyszłych uruchomień. Sprawdź daty rozpoczęcia i zakończenia.</string>
+  <string name="schedule_change_error_device_disabled">Nie można zmienić stanu harmonogramu, ponieważ przypisane do niego urządzenie jest wyłączone.</string>
+  <string name="schedule_change_error_no_upcoming_execution">Harmonogram nie ma kolejnego terminu uruchomienia. Sprawdź daty rozpoczęcia i zakończenia.</string>
   <string name="schedule_change_error_invalid_timing">Reguła powtarzania lub termin wykonania harmonogramu jest nieprawidłowy. Sprawdź jego ustawienia.</string>
-  <string name="schedule_change_error_invalid_configuration">Nie można włączyć harmonogramu, ponieważ jego konfiguracja lub akcja jest nieprawidłowa. Sprawdź ustawienia.</string>
+  <string name="schedule_change_error_invalid_configuration">Konfiguracja lub akcja harmonogramu jest nieprawidłowa. Sprawdź ustawienia.</string>
   <string name="schedule_change_error_forbidden">Nie masz uprawnień do zmiany tego harmonogramu.</string>
   <string name="schedule_change_error_not_found">Ten harmonogram lub przypisane do niego urządzenie jest już niedostępne. Odśwież listę i spróbuj ponownie.</string>
-  <string name="schedule_change_error_valve_manually_closed">Ten zawór został ręcznie zamknięty. Otwórz go ręcznie przed włączeniem harmonogramu.</string>
+  <string name="schedule_change_error_valve_manually_closed">Ten zawór został ręcznie zamknięty. Otwórz go ręcznie przed ponowną próbą.</string>
   <string name="schedule_change_error_generic">Nie można zmienić stanu harmonogramu. Spróbuj ponownie.</string>
   <string name="nfc_list_add">Dodaj tag NFC</string>
   <string name="edit_nfc_tag_name">Nazwa taga</string>

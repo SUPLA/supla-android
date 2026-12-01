@@ -764,13 +764,13 @@
   <string name="schedule_last_execution">Siste kjøring: %1$s</string>
   <string name="schedule_next_execution">Neste kjøring: %1$s</string>
   <string name="schedules_login_required">Innlogging kreves</string>
-  <string name="schedule_change_error_device_disabled">Tidsplanen kan ikke aktiveres fordi enheten er deaktivert.</string>
+  <string name="schedule_change_error_device_disabled">Statusen til tidsplanen kan ikke endres fordi enheten er deaktivert.</string>
   <string name="schedule_change_error_no_upcoming_execution">Tidsplanen har ingen kommende kjøringer. Kontroller start- og sluttdatoen.</string>
   <string name="schedule_change_error_invalid_timing">Gjentakelsesregelen eller kjøringsdatoen for tidsplanen er ugyldig. Kontroller tidsplaninnstillingene.</string>
   <string name="schedule_change_error_invalid_configuration">Konfigurasjonen eller handlingen for tidsplanen er ugyldig. Kontroller innstillingene.</string>
   <string name="schedule_change_error_forbidden">Du har ikke tillatelse til å endre denne tidsplanen.</string>
   <string name="schedule_change_error_not_found">Denne tidsplanen eller enheten er ikke lenger tilgjengelig. Oppdater tidsplanlisten og prøv igjen.</string>
-  <string name="schedule_change_error_valve_manually_closed">Denne ventilen ble stengt manuelt. Åpne den manuelt før du aktiverer tidsplanen.</string>
+  <string name="schedule_change_error_valve_manually_closed">Denne ventilen ble stengt manuelt. Åpne den manuelt før du prøver igjen.</string>
   <string name="schedule_change_error_generic">Kunne ikke endre tidsplanen. Prøv igjen.</string>
   <string name="nfc_list_add">Legg til NFC-tag</string>
   <string name="edit_nfc_tag_name">Tagnavn</string>

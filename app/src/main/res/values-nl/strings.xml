@@ -765,13 +765,13 @@
   <string name="schedule_last_execution">Laatste uitvoering: %1$s</string>
   <string name="schedule_next_execution">Volgende uitvoering: %1$s</string>
   <string name="schedules_login_required">Inloggen vereist</string>
-  <string name="schedule_change_error_device_disabled">Het schema kan niet worden ingeschakeld omdat het apparaat is uitgeschakeld.</string>
+  <string name="schedule_change_error_device_disabled">De status van het schema kan niet worden gewijzigd omdat het apparaat is uitgeschakeld.</string>
   <string name="schedule_change_error_no_upcoming_execution">Het schema heeft geen geplande uitvoeringen in de toekomst. Controleer de begin- en einddatum.</string>
   <string name="schedule_change_error_invalid_timing">De herhaalregel of uitvoerdatum van het schema is ongeldig. Controleer de schema-instellingen.</string>
   <string name="schedule_change_error_invalid_configuration">De configuratie of actie van het schema is ongeldig. Controleer de instellingen.</string>
   <string name="schedule_change_error_forbidden">Je hebt geen toestemming om dit schema te wijzigen.</string>
   <string name="schedule_change_error_not_found">Dit schema of het bijbehorende apparaat is niet meer beschikbaar. Vernieuw de lijst en probeer het opnieuw.</string>
-  <string name="schedule_change_error_valve_manually_closed">Deze klep is handmatig gesloten. Open de klep handmatig voordat je het schema inschakelt.</string>
+  <string name="schedule_change_error_valve_manually_closed">Deze klep is handmatig gesloten. Open de klep handmatig voordat je het opnieuw probeert.</string>
   <string name="schedule_change_error_generic">Het schema kon niet worden gewijzigd. Probeer het opnieuw.</string>
   <string name="nfc_list_add">NFC-tag toevoegen</string>
   <string name="edit_nfc_tag_name">Tagnaam</string>

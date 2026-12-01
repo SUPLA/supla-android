@@ -752,13 +752,13 @@
   <string name="schedule_last_execution">Dernière exécution : %1$s</string>
   <string name="schedule_next_execution">Prochaine exécution : %1$s</string>
   <string name="schedules_login_required">Connexion requise</string>
-  <string name="schedule_change_error_device_disabled">Impossible d’activer la programmation, car l’appareil est désactivé.</string>
+  <string name="schedule_change_error_device_disabled">Impossible de modifier l’état de la programmation, car l’appareil est désactivé.</string>
   <string name="schedule_change_error_no_upcoming_execution">Aucune exécution à venir n’est prévue pour cette programmation. Vérifiez les dates de début et de fin.</string>
   <string name="schedule_change_error_invalid_timing">La règle de répétition ou la date d’exécution de la programmation est invalide. Vérifiez ses paramètres.</string>
   <string name="schedule_change_error_invalid_configuration">La configuration ou l’action de la programmation est invalide. Vérifiez ses paramètres.</string>
   <string name="schedule_change_error_forbidden">Vous n’avez pas l’autorisation de modifier cette programmation.</string>
   <string name="schedule_change_error_not_found">Cette programmation ou son appareil n’est plus disponible. Actualisez la liste et réessayez.</string>
-  <string name="schedule_change_error_valve_manually_closed">Cette vanne a été fermée manuellement. Ouvrez-la manuellement avant d’activer la programmation.</string>
+  <string name="schedule_change_error_valve_manually_closed">Cette vanne a été fermée manuellement. Ouvrez-la manuellement avant de réessayer.</string>
   <string name="schedule_change_error_generic">Impossible de modifier l’état de la programmation. Veuillez réessayer.</string>
   <string name="nfc_list_add">Ajouter un tag NFC</string>
   <string name="edit_nfc_tag_name">Nom du tag</string>

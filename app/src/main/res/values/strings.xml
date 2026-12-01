@@ -883,13 +883,13 @@
   <string name="schedule_last_execution">Last execution: %1$s</string>
   <string name="schedule_next_execution">Next execution: %1$s</string>
   <string name="schedules_login_required">Access requires login</string>
-  <string name="schedule_change_error_device_disabled">The schedule cannot be enabled because its device is disabled.</string>
-  <string name="schedule_change_error_no_upcoming_execution">The schedule cannot be enabled because it has no upcoming execution. Check its start and end dates.</string>
+  <string name="schedule_change_error_device_disabled">The schedule cannot be changed because its device is disabled.</string>
+  <string name="schedule_change_error_no_upcoming_execution">The schedule has no upcoming executions. Check its start and end dates.</string>
   <string name="schedule_change_error_invalid_timing">The schedule has an invalid recurrence rule or execution date. Check its schedule settings.</string>
-  <string name="schedule_change_error_invalid_configuration">The schedule cannot be enabled because its configuration or action is invalid. Check its settings.</string>
+  <string name="schedule_change_error_invalid_configuration">The schedule\'s configuration or action is invalid. Check its settings.</string>
   <string name="schedule_change_error_forbidden">You do not have permission to change this schedule.</string>
   <string name="schedule_change_error_not_found">This schedule or its device is no longer available. Refresh the schedule list and try again.</string>
-  <string name="schedule_change_error_valve_manually_closed">This valve was closed manually. Open it manually before enabling this schedule.</string>
+  <string name="schedule_change_error_valve_manually_closed">This valve was closed manually. Open it manually before trying again.</string>
   <string name="schedule_change_error_generic">Could not change the schedule. Please try again.</string>
   <string name="nfc_list_add">Add NFC tag</string>
   <string name="edit_nfc_tag_name">Tag name</string>
