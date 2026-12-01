@@ -24,7 +24,7 @@ android {
     applicationId = "org.supla.android"
     minSdk = libs.versions.minSdk.get().toInt()
     targetSdk = libs.versions.targetSdk.get().toInt()
-    versionCode = 344
+    versionCode = 345
     versionName = "26.12"
 
     ndk {
