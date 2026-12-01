@@ -749,13 +749,13 @@
   <string name="schedule_last_execution">Poslední provedení: %1$s</string>
   <string name="schedule_next_execution">Nejbližší provedení: %1$s</string>
   <string name="schedules_login_required">Je vyžadováno přihlášení</string>
-  <string name="schedule_change_error_device_disabled">Plán nelze povolit, protože je zařízení vypnuté.</string>
+  <string name="schedule_change_error_device_disabled">Stav plánu nelze změnit, protože je zařízení vypnuté.</string>
   <string name="schedule_change_error_no_upcoming_execution">Plán nemá žádné nadcházející spuštění. Zkontrolujte datum začátku a konce.</string>
   <string name="schedule_change_error_invalid_timing">Pravidlo opakování nebo datum spuštění plánu je neplatné. Zkontrolujte nastavení plánu.</string>
   <string name="schedule_change_error_invalid_configuration">Konfigurace nebo akce plánu je neplatná. Zkontrolujte jeho nastavení.</string>
   <string name="schedule_change_error_forbidden">Nemáte oprávnění tento plán změnit.</string>
   <string name="schedule_change_error_not_found">Tento plán nebo jeho zařízení již nejsou dostupné. Aktualizujte seznam plánů a zkuste to znovu.</string>
-  <string name="schedule_change_error_valve_manually_closed">Tento ventil byl zavřen ručně. Před povolením plánu jej ručně otevřete.</string>
+  <string name="schedule_change_error_valve_manually_closed">Tento ventil byl zavřen ručně. Před dalším pokusem jej ručně otevřete.</string>
   <string name="schedule_change_error_generic">Stav plánu se nepodařilo změnit. Zkuste to znovu.</string>
   <string name="nfc_list_add">Přidat NFC štítek</string>
   <string name="edit_nfc_tag_name">Název štítku</string>

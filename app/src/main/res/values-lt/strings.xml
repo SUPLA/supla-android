@@ -746,13 +746,13 @@
   <string name="schedule_last_execution">Paskutinis vykdymas: %1$s</string>
   <string name="schedule_next_execution">Artimiausias vykdymas: %1$s</string>
   <string name="schedules_login_required">Būtina prisijungti</string>
-  <string name="schedule_change_error_device_disabled">Tvarkaraščio negalima įjungti, nes įrenginys išjungtas.</string>
+  <string name="schedule_change_error_device_disabled">Tvarkaraščio būsenos pakeisti negalima, nes įrenginys išjungtas.</string>
   <string name="schedule_change_error_no_upcoming_execution">Tvarkaraštyje nėra numatytų būsimų vykdymų. Patikrinkite pradžios ir pabaigos datas.</string>
   <string name="schedule_change_error_invalid_timing">Tvarkaraščio kartojimo taisyklė arba vykdymo data neteisinga. Patikrinkite nustatymus.</string>
   <string name="schedule_change_error_invalid_configuration">Tvarkaraščio konfigūracija arba veiksmas neteisingi. Patikrinkite nustatymus.</string>
   <string name="schedule_change_error_forbidden">Neturite teisės keisti šio tvarkaraščio.</string>
   <string name="schedule_change_error_not_found">Šis tvarkaraštis arba jo įrenginys nebepasiekiamas. Atnaujinkite sąrašą ir bandykite dar kartą.</string>
-  <string name="schedule_change_error_valve_manually_closed">Šis vožtuvas uždarytas rankiniu būdu. Prieš įjungdami tvarkaraštį atidarykite jį rankiniu būdu.</string>
+  <string name="schedule_change_error_valve_manually_closed">Šis vožtuvas uždarytas rankiniu būdu. Prieš bandydami dar kartą, atidarykite jį rankiniu būdu.</string>
   <string name="schedule_change_error_generic">Nepavyko pakeisti tvarkaraščio būsenos. Bandykite dar kartą.</string>
   <string name="nfc_list_add">Pridėti NFC žymą</string>
   <string name="edit_nfc_tag_name">Žymos pavadinimas</string>
