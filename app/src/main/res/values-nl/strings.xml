@@ -474,6 +474,9 @@
   <string name="settings_channel_list">Kanalenlijst</string>
   <string name="settings_security">Beveiliging</string>
   <string name="settings_integrations">Integraties</string>
+  <string name="settings_channel_height_compact">Compact</string>
+  <string name="settings_channel_height_standard">Standaard</string>
+  <string name="settings_channel_height_large">Groot</string>
 
   <string name="details_general">Algemeen</string>
   <string name="details_schedule">Week</string>

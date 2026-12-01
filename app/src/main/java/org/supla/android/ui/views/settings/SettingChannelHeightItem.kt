@@ -18,6 +18,8 @@ package org.supla.android.ui.views.settings
  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -25,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import org.supla.android.R
 import org.supla.android.core.ui.theme.Distance
 import org.supla.android.core.ui.theme.SuplaTheme
+import org.supla.android.data.source.runtime.appsettings.ChannelHeight
 import org.supla.android.tools.SuplaPreview
 import org.supla.android.ui.views.BoxSize
 import org.supla.android.ui.views.IconItem
@@ -33,11 +36,11 @@ import org.supla.android.ui.views.SegmentedComponent
 @Composable
 fun SettingsColumnScope.SettingChannelHeightItem(
   label: String,
-  options: List<Int>,
   selectedIndex: Int,
   modifier: Modifier = Modifier,
   onOptionSelected: (Int) -> Unit
 ) {
+  val options = ChannelHeight.entries
   SettingRow(
     modifier = modifier,
     horizontalArrangement = Arrangement.spacedBy(Distance.default)
@@ -48,16 +51,33 @@ fun SettingsColumnScope.SettingChannelHeightItem(
       boxSize = BoxSize.Custom,
       composable = { item ->
         IconItem(
-          drawableItem = item,
+          drawableItem = imageRes(item),
           enabled = true,
           active = options.getOrNull(selectedIndex) == item,
           boxSize = BoxSize.Custom,
+          description = stringResource(imageDescription(item)),
           onClick = { onOptionSelected(options.indexOf(item)) }
         )
       }
     )
   }
 }
+
+@DrawableRes
+private fun imageRes(height: ChannelHeight) =
+  when (height) {
+    ChannelHeight.HEIGHT_60 -> R.drawable.channel_height_small
+    ChannelHeight.HEIGHT_100 -> R.drawable.channel_height_normal
+    ChannelHeight.HEIGHT_150 -> R.drawable.channel_height_big
+  }
+
+@StringRes
+private fun imageDescription(height: ChannelHeight): Int =
+  when (height) {
+    ChannelHeight.HEIGHT_60 -> R.string.settings_channel_height_compact
+    ChannelHeight.HEIGHT_100 -> R.string.settings_channel_height_standard
+    ChannelHeight.HEIGHT_150 -> R.string.settings_channel_height_large
+  }
 
 @SuplaPreview
 @Composable
@@ -66,7 +86,6 @@ private fun SettingChannelHeightItemPreview() {
     SettingBlock {
       SettingChannelHeightItem(
         label = stringResource(R.string.cfg_channel_height),
-        options = listOf(R.drawable.channel_height_small, R.drawable.channel_height_normal, R.drawable.channel_height_big),
         selectedIndex = 0,
         onOptionSelected = {}
       )

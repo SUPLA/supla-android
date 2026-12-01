@@ -55,7 +55,6 @@ fun SettingsViewScope.View(state: SettingsViewState) {
       item {
         SettingChannelHeightItem(
           label = stringResource(R.string.cfg_channel_height),
-          options = listOf(R.drawable.channel_height_small, R.drawable.channel_height_normal, R.drawable.channel_height_big),
           selectedIndex = state.channelHeight.position(),
           onOptionSelected = ::onChannelHeightChanged
         )
