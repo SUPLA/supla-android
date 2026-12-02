@@ -29,8 +29,7 @@ fun ElectricityMeterGeneralScreen(
 ) {
   ViewModelHost(
     viewModel = viewModel,
-    onCreate = { viewModel.onViewCreated(item.remoteId) },
-    onResume = { viewModel.loadData(item.remoteId) },
+    onCreate = { viewModel.onViewCreated(item.remoteId) }
   ) {
     ElectricityMeterGeneralView(
       state = it.viewState,
