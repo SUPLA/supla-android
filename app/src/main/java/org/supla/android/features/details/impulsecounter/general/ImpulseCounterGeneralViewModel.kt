@@ -19,10 +19,10 @@ package org.supla.android.features.details.impulsecounter.general
 
 import androidx.work.ExistingWorkPolicy
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.reactivex.rxjava3.core.Maybe
+import io.reactivex.rxjava3.core.Observable
+import io.reactivex.rxjava3.subjects.BehaviorSubject
 import org.supla.android.core.infrastructure.DateProvider
 import org.supla.android.core.infrastructure.WorkManagerProxy
-import org.supla.android.core.networking.suplaclient.SuplaClientMessageHandlerWrapper
 import org.supla.android.core.ui.BaseViewModel
 import org.supla.android.core.ui.ViewEvent
 import org.supla.android.core.ui.ViewState
@@ -39,7 +39,6 @@ import org.supla.android.usecases.channel.ReadChannelWithChildrenUseCase
 import org.supla.android.usecases.channel.measurements.ImpulseCounterMeasurements
 import org.supla.android.usecases.channel.measurements.impulsecounter.LoadImpulseCounterMeasurementsUseCase
 import org.supla.core.shared.data.model.channel.SuplaChannelFlag
-import org.supla.core.shared.infrastructure.messaging.SuplaClientMessage
 import org.supla.core.shared.usecase.channel.CheckOcrPhotoExistsUseCase
 import javax.inject.Inject
 
@@ -53,26 +52,17 @@ class ImpulseCounterGeneralViewModel @Inject constructor(
   private val downloadEventsManager: DownloadEventsManager,
   private val workManagerProxy: WorkManagerProxy,
   private val dateProvider: DateProvider,
-  suplaClientMessageHandlerWrapper: SuplaClientMessageHandlerWrapper,
   threading: SuplaThreading
 ) : BaseViewModel<ImpulseCounterGeneralViewModelState, ImpulseCounterGeneralViewEvent>(
   ImpulseCounterGeneralViewModelState(),
   threading
 ) {
 
-  init {
-    setupSuplaClientMessageHandler(suplaClientMessageHandlerWrapper)
-  }
-
-  override fun handleSuplaMessage(message: SuplaClientMessage) {
-    (message as? SuplaClientMessage.ChannelDataChanged)?.let {
-      if (it.channelId == currentState().remoteId) {
-        loadData(currentState().remoteId)
-      }
-    }
-  }
+  private val measurementsUpdateSubject = BehaviorSubject.createDefault(Unit)
 
   fun onViewCreated(remoteId: Int) {
+    observeData(remoteId)
+
     downloadEventsManager.observeProgress(remoteId).attachSilent()
       .distinctUntilChanged()
       .subscribeBy(
@@ -82,14 +72,18 @@ class ImpulseCounterGeneralViewModel @Inject constructor(
       .disposeBySelf()
   }
 
-  fun loadData(remoteId: Int, cleanupDownloading: Boolean = false) {
-    Maybe.zip(
-      readChannelWithChildrenUseCase(remoteId).firstElement(),
-      loadImpulseCounterMeasurementsUseCase(remoteId, dateProvider.currentDate().monthStart())
-    ) { channel, measurements -> Pair(channel, measurements) }
+  private fun observeData(remoteId: Int) {
+    Observable.combineLatest(
+      readChannelWithChildrenUseCase(remoteId),
+      measurementsUpdateSubject.hide()
+    ) { channel, _ -> channel }
+      .flatMapMaybe { channel ->
+        loadImpulseCounterMeasurementsUseCase(remoteId, dateProvider.currentDate().monthStart())
+          .map { Pair(channel, it) }
+      }
       .attach()
       .subscribeBy(
-        onSuccess = { (channel, measurements) -> handleChannel(channel, measurements, cleanupDownloading) },
+        onNext = { (channel, measurements) -> handleChannel(channel, measurements) },
         onError = defaultErrorHandler("loadData")
       )
       .disposeBySelf()
@@ -98,7 +92,6 @@ class ImpulseCounterGeneralViewModel @Inject constructor(
   private fun handleChannel(
     channelWithChildren: ChannelWithChildren,
     measurements: ImpulseCounterMeasurements,
-    cleanupDownloading: Boolean
   ) {
     updateState { state ->
       if (!state.initialDataLoadStarted) {
@@ -106,11 +99,10 @@ class ImpulseCounterGeneralViewModel @Inject constructor(
       }
 
       impulseCounterGeneralStateHandler.updateState(state.viewState, channelWithChildren, measurements)?.let {
-        val downloading = if (cleanupDownloading) false else state.viewState.currentMonthDownloading
         state.copy(
           remoteId = channelWithChildren.remoteId,
           initialDataLoadStarted = true,
-          viewState = it.copy(currentMonthDownloading = downloading)
+          viewState = it
         )
       } ?: state
     }
@@ -141,7 +133,8 @@ class ImpulseCounterGeneralViewModel @Inject constructor(
         updateState { it.copy(viewState = it.viewState.copy(currentMonthDownloading = true)) }
       }
       else -> {
-        loadData(currentState().remoteId, cleanupDownloading = true)
+        updateState { it.copy(viewState = it.viewState.copy(currentMonthDownloading = false)) }
+        measurementsUpdateSubject.onNext(Unit)
       }
     }
   }

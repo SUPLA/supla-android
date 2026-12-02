@@ -35,8 +35,7 @@ fun ImpulseCounterGeneralScreen(
   val navigator = LocalNavigator.current
   ViewModelHost(
     viewModel = viewModel,
-    onCreate = { viewModel.onViewCreated(item.remoteId) },
-    onStart = { viewModel.loadData(item.remoteId) },
+    onCreate = { viewModel.onViewCreated(item.remoteId) }
   ) {
     RegisterTopBarAction(
       action = TopBarAction.ImpulseCounterOpenOcr,

@@ -18,8 +18,9 @@ package org.supla.android.features.details.electricitymeterdetail.general
  */
 
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.reactivex.rxjava3.core.Observable
+import io.reactivex.rxjava3.subjects.BehaviorSubject
 import org.supla.android.core.infrastructure.DateProvider
-import org.supla.android.core.networking.suplaclient.SuplaClientMessageHandlerWrapper
 import org.supla.android.core.storage.ApplicationPreferences
 import org.supla.android.core.ui.BaseViewModel
 import org.supla.android.core.ui.ViewEvent
@@ -35,7 +36,6 @@ import org.supla.android.usecases.channel.DownloadChannelMeasurementsUseCase
 import org.supla.android.usecases.channel.ReadChannelWithChildrenUseCase
 import org.supla.android.usecases.channel.measurements.ElectricityMeasurements
 import org.supla.android.usecases.channel.measurements.electricitymeter.LoadElectricityMeterMeasurementsUseCase
-import org.supla.core.shared.infrastructure.messaging.SuplaClientMessage
 import javax.inject.Inject
 
 @HiltViewModel
@@ -47,32 +47,25 @@ class ElectricityMeterGeneralViewModel @Inject constructor(
   private val downloadEventsManager: DownloadEventsManager,
   private val dateProvider: DateProvider,
   private val preferences: ApplicationPreferences,
-  suplaClientMessageHandlerWrapper: SuplaClientMessageHandlerWrapper,
   threading: SuplaThreading
 ) : BaseViewModel<ElectricityMeterGeneralViewModelState, ElectricityMeterGeneralViewEvent>(
   ElectricityMeterGeneralViewModelState(),
   threading
 ) {
 
-  init {
-    setupSuplaClientMessageHandler(suplaClientMessageHandlerWrapper)
-  }
-
-  override fun handleSuplaMessage(message: SuplaClientMessage) {
-    (message as? SuplaClientMessage.ChannelDataChanged)?.let {
-      if (it.channelId == currentState().remoteId) {
-        loadData(currentState().remoteId)
-      }
-    }
-  }
+  private val measurementsUpdateSubject = BehaviorSubject.createDefault(Unit)
 
   fun onViewCreated(remoteId: Int) {
     observeDownload(remoteId)
+    observeData(remoteId)
   }
 
-  fun loadData(remoteId: Int, cleanupDownloading: Boolean = false) {
-    readChannelWithChildrenUseCase(remoteId).firstElement()
-      .flatMap { channelWithChildren ->
+  private fun observeData(remoteId: Int) {
+    Observable.combineLatest(
+      readChannelWithChildrenUseCase(remoteId),
+      measurementsUpdateSubject.hide()
+    ) { channel, _ -> channel }
+      .flatMapMaybe { channelWithChildren ->
         loadElectricityMeterMeasurementsUseCase(
           profileId = channelWithChildren.profileId,
           remoteId = remoteId,
@@ -82,7 +75,7 @@ class ElectricityMeterGeneralViewModel @Inject constructor(
       }
       .attach()
       .subscribeBy(
-        onSuccess = { (channel, measurements) -> handleChannel(channel, measurements, cleanupDownloading) },
+        onNext = { (channel, measurements) -> handleChannel(channel, measurements) },
         onError = defaultErrorHandler("loadData")
       )
       .disposeBySelf()
@@ -93,18 +86,17 @@ class ElectricityMeterGeneralViewModel @Inject constructor(
     updateState { it.copy(viewState = it.viewState.copy(showIntroduction = false)) }
   }
 
-  private fun handleChannel(channelWithChildren: ChannelWithChildren, measurements: ElectricityMeasurements, cleanupDownloading: Boolean) {
+  private fun handleChannel(channelWithChildren: ChannelWithChildren, measurements: ElectricityMeasurements) {
     updateState { state ->
       if (!state.initialDataLoadStarted) {
         downloadChannelMeasurementsUseCase.invoke(channelWithChildren)
       }
 
       electricityMeterGeneralStateHandler.updateState(state.viewState, channelWithChildren, measurements)?.let {
-        val downloading = if (cleanupDownloading) false else state.viewState.currentMonthDownloading
         state.copy(
           remoteId = channelWithChildren.remoteId,
           initialDataLoadStarted = true,
-          viewState = it.copy(currentMonthDownloading = downloading)
+          viewState = it
         )
       } ?: state
     }
@@ -127,7 +119,8 @@ class ElectricityMeterGeneralViewModel @Inject constructor(
         updateState { it.copy(viewState = it.viewState.copy(currentMonthDownloading = true)) }
       }
       else -> {
-        loadData(currentState().remoteId, cleanupDownloading = true)
+        updateState { it.copy(viewState = it.viewState.copy(currentMonthDownloading = false)) }
+        measurementsUpdateSubject.onNext(Unit)
       }
     }
   }

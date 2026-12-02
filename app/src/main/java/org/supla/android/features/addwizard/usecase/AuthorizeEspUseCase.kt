@@ -53,7 +53,7 @@ class AuthorizeEspUseCase @Inject constructor(
       // Delay added to show a loading indicator on view for a moment, so the user see, that something is happening
       val operationTime = dateProvider.currentTimestamp() - startTime
       if (operationTime < 500) {
-        delay(500 - operationTime)
+        delay((500 - operationTime).milliseconds)
       }
 
       espService.login(fieldMap)

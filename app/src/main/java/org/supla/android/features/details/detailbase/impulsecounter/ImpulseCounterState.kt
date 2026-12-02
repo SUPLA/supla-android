@@ -30,16 +30,16 @@ fun ImpulseCounterState?.copyOrCreate(
   online: Boolean? = null,
   totalData: SummaryCardData? = null,
   currentMonthData: SummaryCardData? = null,
-  currentMonthDownloading: Boolean = false
+  currentMonthDownloading: Boolean? = null
 ): ImpulseCounterState =
   this?.copy(
     online = online,
     totalData = totalData,
     currentMonthData = currentMonthData,
-    currentMonthDownloading = currentMonthDownloading,
+    currentMonthDownloading = currentMonthDownloading ?: this.currentMonthDownloading,
   ) ?: ImpulseCounterState(
     online = online,
     totalData = totalData,
     currentMonthData = currentMonthData,
-    currentMonthDownloading = currentMonthDownloading
+    currentMonthDownloading = currentMonthDownloading ?: false
   )
