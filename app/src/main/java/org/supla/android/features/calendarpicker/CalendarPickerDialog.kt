@@ -42,11 +42,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.capitalize
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -189,7 +189,7 @@ private fun DialogHeader(visibleDate: Date, state: CalendarPickerState, forward:
       enabled = state.selectableRange?.start?.before(visibleDate.monthStart()) ?: true
     )
     Text(
-      text = LocalDateFormatter.current.getMonthAndYearString(visibleDate)?.capitalize(Locale.current) ?: "",
+      text = LocalDateFormatter.current.getMonthAndYearString(visibleDate)?.capitalize(LocalLocale.current) ?: "",
       style = MaterialTheme.typography.headlineSmall,
       textAlign = TextAlign.Center,
       modifier = Modifier.weight(1f)

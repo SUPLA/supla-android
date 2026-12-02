@@ -57,7 +57,8 @@ fun ThermostatThumb(
   ThermostatThumb(
     interactionSource = interactionSource,
     iconRes = temperature.thumbIconRes,
-    color = colorResource(temperature.thumbColorRes)
+    color = colorResource(temperature.thumbColorRes),
+    modifier = modifier
   )
 }
 

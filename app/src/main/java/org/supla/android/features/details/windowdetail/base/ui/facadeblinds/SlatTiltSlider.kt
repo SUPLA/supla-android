@@ -38,9 +38,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -87,7 +87,6 @@ data class SlatMarker(
   val tilt: Float? // tilt as degrees, may be not available
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SlatTiltSlider(
   value: Float?,
@@ -101,19 +100,18 @@ fun SlatTiltSlider(
   onValueChangeFinished: (Float) -> Unit = {}
 ) {
   val interactionSource = remember { MutableInteractionSource() }
-  var lastValue: Float? = value
+  val sliderState = remember(steps, valueRange) { SliderState(steps = steps, trackRange = valueRange) }
+  sliderState.value = value ?: 0f
   Slider(
-    value = value ?: 0f,
-    valueRange = valueRange,
-    steps = steps,
+    state = sliderState,
     enabled = enabled,
     onValueChange = {
-      lastValue = it
+      sliderState.value = it
       onValueChange(it)
     },
-    onValueChangeFinished = { onValueChangeFinished(lastValue ?: 0f) },
+    onValueChangeFinished = { onValueChangeFinished(sliderState.value) },
     interactionSource = interactionSource,
-    thumb = { Thumb(interactionSource, value, slatsTiltDegrees, enabled, visible = lastValue != null) },
+    thumb = { Thumb(interactionSource, value, slatsTiltDegrees, enabled, visible = value != null) },
     track = { Track(steps, enabled = enabled, markers) },
     modifier = modifier,
   )

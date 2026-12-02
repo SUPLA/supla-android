@@ -17,8 +17,9 @@ package org.supla.android.ui.views.forms
  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
 
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -27,8 +28,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 
 @Composable
 fun PasswordTextField(
@@ -38,7 +37,7 @@ fun PasswordTextField(
   isError: Boolean = false,
   enabled: Boolean = true,
   keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-  keyboardActions: KeyboardActions = KeyboardActions.Default,
+  onKeyboardAction: KeyboardActionHandler? = null,
   onVisibilityChange: () -> Unit,
   label: @Composable (() -> Unit)? = null,
   onValueChange: (String) -> Unit = { }
@@ -46,10 +45,10 @@ fun PasswordTextField(
   TextField(
     value = password,
     modifier = modifier,
-    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+    textObfuscationMode = if (passwordVisible) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
     label = label,
     keyboardOptions = keyboardOptions.copy(keyboardType = KeyboardType.Password),
-    keyboardActions = keyboardActions,
+    onKeyboardAction = onKeyboardAction,
     singleLine = true,
     onValueChange = onValueChange,
     isError = isError,

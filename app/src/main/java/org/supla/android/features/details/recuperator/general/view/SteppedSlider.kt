@@ -28,9 +28,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -47,7 +47,6 @@ import org.supla.android.core.ui.theme.SuplaTheme
 import org.supla.android.tools.SuplaPreview
 import org.supla.core.shared.infrastructure.LocalizedString
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SteppedSlider(
   value: Float,
@@ -98,11 +97,14 @@ fun SteppedSlider(
         )
       }
 
+      val state = remember(steps) { SliderState(steps = steps.minus(2), trackRange = 0f..steps.minus(1).toFloat()) }
+      state.value = value
       Slider(
-        value = value,
-        onValueChange = onValueChange,
-        valueRange = 0f..steps.minus(1).toFloat(),
-        steps = steps.minus(2),
+        state = state,
+        onValueChange = {
+          state.value = it
+          onValueChange(it)
+        },
         modifier = Modifier
           .width(stepWidth.times(steps - 1))
           .align(Alignment.Center),

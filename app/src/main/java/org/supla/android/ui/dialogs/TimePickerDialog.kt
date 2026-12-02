@@ -51,13 +51,13 @@ fun TimePickerDialog(
 
   val colors = TimePickerDefaults.colors(
     clockDialColor = MaterialTheme.colorScheme.background,
+    clockDialContentColor = MaterialTheme.colorScheme.onBackground,
     clockDialSelectedContentColor = MaterialTheme.colorScheme.onPrimary,
-    clockDialUnselectedContentColor = MaterialTheme.colorScheme.onBackground,
     selectorColor = MaterialTheme.colorScheme.primary,
+    timeSelectorContainerColor = MaterialTheme.colorScheme.background,
     timeSelectorSelectedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-    timeSelectorUnselectedContainerColor = MaterialTheme.colorScheme.background,
-    timeSelectorSelectedContentColor = MaterialTheme.colorScheme.onBackground,
-    timeSelectorUnselectedContentColor = MaterialTheme.colorScheme.onBackground
+    timeSelectorContentColor = MaterialTheme.colorScheme.onBackground,
+    timeSelectorSelectedContentColor = MaterialTheme.colorScheme.onBackground
   )
 
   Dialog(

@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.WifiFind
@@ -32,7 +31,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.FocusRequester.Companion.FocusRequesterFactory.component1
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalAutofillManager
@@ -111,7 +109,7 @@ fun AddWizardNetworkSelectionScope.AddWizardNetworkSelectionView(
         onValueChange = { onNetworkNameChanged(it) },
         isError = state.error,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-        keyboardActions = KeyboardActions { passwordFocusRequester.requestFocus() }
+        onKeyboardAction = { passwordFocusRequester.requestFocus() }
       )
     }
 
@@ -127,7 +125,7 @@ fun AddWizardNetworkSelectionScope.AddWizardNetworkSelectionView(
           .semantics { contentType = ContentType.Password },
         isError = state.error,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions { onStepFinished(AddWizardScreen.NetworkSelection) }
+        onKeyboardAction = { onStepFinished(AddWizardScreen.NetworkSelection) }
       )
       Checkbox(
         checked = state.rememberPassword,
