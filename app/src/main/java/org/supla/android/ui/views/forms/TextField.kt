@@ -28,9 +28,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,7 +44,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -49,7 +55,6 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.supla.android.R
@@ -64,8 +69,8 @@ fun TextField(
   onValueChange: (String) -> Unit = { },
   onClicked: (() -> Unit)? = null,
   keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-  keyboardActions: KeyboardActions = KeyboardActions.Default,
-  visualTransformation: VisualTransformation = VisualTransformation.None,
+  onKeyboardAction: KeyboardActionHandler? = null,
+  textObfuscationMode: TextObfuscationMode? = null,
   enabled: Boolean = true,
   readOnly: Boolean = false,
   isError: Boolean = false,
@@ -104,8 +109,8 @@ fun TextField(
     },
     onClicked = onClicked,
     keyboardOptions = keyboardOptions,
-    keyboardActions = keyboardActions,
-    visualTransformation = visualTransformation,
+    onKeyboardAction = onKeyboardAction,
+    textObfuscationMode = textObfuscationMode,
     enabled = enabled,
     readOnly = readOnly,
     isError = isError,
@@ -129,8 +134,8 @@ fun TextField(
   onValueChange: (TextFieldValue) -> Unit = { },
   onClicked: (() -> Unit)? = null,
   keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-  keyboardActions: KeyboardActions = KeyboardActions.Default,
-  visualTransformation: VisualTransformation = VisualTransformation.None,
+  onKeyboardAction: KeyboardActionHandler? = null,
+  textObfuscationMode: TextObfuscationMode? = null,
   enabled: Boolean = true,
   readOnly: Boolean = false,
   isError: Boolean = false,
@@ -191,49 +196,98 @@ fun TextField(
     else -> MaterialTheme.colorScheme.outline
   }
 
-  BasicTextField(
-    value = value,
-    modifier = modifier
-      .background(MaterialTheme.colorScheme.surface, shape)
-      .border(
-        width = 1.dp,
-        color = borderColor,
-        shape = RoundedCornerShape(dimensionResource(id = R.dimen.radius_default))
-      ),
-    onValueChange = onValueChange,
+  val fieldState = remember { TextFieldState(value.text, value.selection) }
+  var lastReportedValue by remember { mutableStateOf(value) }
+  val currentOnValueChange by rememberUpdatedState(onValueChange)
+
+  LaunchedEffect(fieldState, value) {
+    if (value != lastReportedValue) {
+      if (fieldState.text.toString() != value.text || fieldState.selection != value.selection) {
+        fieldState.edit {
+          if (toString() != value.text) {
+            replace(0, length, value.text)
+          }
+          selection = value.selection
+        }
+      }
+      lastReportedValue = value
+    }
+
+    snapshotFlow {
+      TextFieldValue(fieldState.text.toString(), fieldState.selection, fieldState.composition)
+    }.collect {
+      if (it != lastReportedValue) {
+        lastReportedValue = it
+        currentOnValueChange(it)
+      }
+    }
+  }
+
+  val fieldModifier = modifier
+    .background(MaterialTheme.colorScheme.surface, shape)
+    .border(width = 1.dp, color = borderColor, shape = shape)
+  val fieldTextStyle = textStyle.merge(TextStyle(color = textColor))
+  val cursorBrush = SolidColor(cursorColor)
+  val lineLimits = if (singleLine || textObfuscationMode != null) {
+    TextFieldLineLimits.SingleLine
+  } else {
+    TextFieldLineLimits.MultiLine()
+  }
+  val decorator = TextFieldDefaults.decorator(
+    state = fieldState,
     enabled = enabled,
-    readOnly = readOnly,
-    textStyle = textStyle.merge(TextStyle(color = textColor)),
-    cursorBrush = SolidColor(cursorColor),
-    visualTransformation = visualTransformation,
-    keyboardOptions = keyboardOptions,
-    keyboardActions = keyboardActions,
+    lineLimits = lineLimits,
+    outputTransformation = null,
     interactionSource = interactionSource,
-    singleLine = singleLine,
-    maxLines = if (singleLine) 1 else Int.MAX_VALUE,
-    minLines = 1,
-    decorationBox = @Composable { innerTextField ->
-      // places leading icon, text field with label and placeholder, trailing icon
-      TextFieldDefaults.DecorationBox(
-        value = value.text,
-        visualTransformation = visualTransformation,
-        innerTextField = innerTextField,
-        placeholder = placeholder,
-        label = label,
-        leadingIcon = leadingIcon,
-        trailingIcon = trailingIcon,
-        singleLine = singleLine,
-        prefix = prefix,
-        suffix = suffix,
+    label = label?.let { content -> { content() } },
+    placeholder = placeholder,
+    leadingIcon = leadingIcon,
+    trailingIcon = trailingIcon,
+    prefix = prefix,
+    suffix = suffix,
+    isError = isError,
+    colors = colors,
+    contentPadding = contentPadding,
+    container = {
+      TextFieldDefaults.Container(
         enabled = enabled,
         isError = isError,
         interactionSource = interactionSource,
-        shape = shape,
         colors = colors,
-        contentPadding = contentPadding
+        shape = shape
       )
     }
   )
+
+  if (textObfuscationMode == null) {
+    BasicTextField(
+      state = fieldState,
+      modifier = fieldModifier,
+      enabled = enabled,
+      readOnly = readOnly,
+      textStyle = fieldTextStyle,
+      keyboardOptions = keyboardOptions,
+      onKeyboardAction = onKeyboardAction,
+      lineLimits = lineLimits,
+      interactionSource = interactionSource,
+      cursorBrush = cursorBrush,
+      decorator = decorator
+    )
+  } else {
+    BasicSecureTextField(
+      state = fieldState,
+      modifier = fieldModifier,
+      enabled = enabled,
+      readOnly = readOnly,
+      textStyle = fieldTextStyle,
+      keyboardOptions = keyboardOptions,
+      onKeyboardAction = onKeyboardAction,
+      interactionSource = interactionSource,
+      cursorBrush = cursorBrush,
+      decorator = decorator,
+      textObfuscationMode = textObfuscationMode
+    )
+  }
 }
 
 private fun String.textFieldValueAtEnd() =

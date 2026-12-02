@@ -37,9 +37,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.RangeSliderState
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
@@ -284,11 +286,16 @@ private fun ThermostatTimerConfigurationScope.TemperatureSlider(
   )
 
   val interactionSource = remember { MutableInteractionSource() }
+  val sliderState = remember(state.temperatureSteps, state.temperaturesRange) {
+    SliderState(steps = state.temperatureSteps, trackRange = state.temperaturesRange)
+  }
+  sliderState.value = value
   Slider(
-    value = value,
-    valueRange = state.temperaturesRange,
-    steps = state.temperatureSteps,
-    onValueChange = { onTemperatureChange(it) },
+    state = sliderState,
+    onValueChange = {
+      sliderState.value = it
+      onTemperatureChange(it)
+    },
     interactionSource = interactionSource,
     thumb = { ThermostatThumb(interactionSource, temperature) },
     modifier = modifier,
@@ -316,17 +323,27 @@ private fun ThermostatTimerConfigurationScope.RangeSlider(
 
   val startInteractionSource = remember { MutableInteractionSource() }
   val endInteractionSource = remember { MutableInteractionSource() }
+  val sliderState = remember(state.temperatureSteps, state.temperaturesRange) {
+    RangeSliderState(
+      startValue = temperature.heat,
+      endValue = temperature.cool,
+      steps = state.temperatureSteps,
+      trackRange = state.temperaturesRange
+    )
+  }
+  sliderState.updateValues(temperature.heat, temperature.cool)
   RangeSlider(
-    value = temperature.heat..temperature.cool,
-    onValueChange = { onTemperatureChange(it) },
-    valueRange = state.temperaturesRange,
-    steps = state.temperatureSteps,
-    startInteractionSource = startInteractionSource,
+    state = sliderState,
+    onValueChange = {
+      sliderState.updateValues(it.start, it.endInclusive)
+      onTemperatureChange(it)
+    },
+    startThumbInteractionSource = startInteractionSource,
+    endThumbInteractionSource = endInteractionSource,
     startThumb = { ThermostatThumb(startInteractionSource, temperature) },
-    endInteractionSource = endInteractionSource,
     endThumb = {
       ThermostatThumb(
-        interactionSource = startInteractionSource,
+        interactionSource = endInteractionSource,
         iconRes = temperature.secondThumbIconRes,
         color = colorResource(temperature.secondThumbColorRes)
       )
@@ -334,6 +351,17 @@ private fun ThermostatTimerConfigurationScope.RangeSlider(
     modifier = modifier,
     colors = colors
   )
+}
+
+private fun RangeSliderState.updateValues(start: Float, end: Float) {
+  // Each setter clamps against the other thumb's current value.
+  if (start > endValue) {
+    endValue = end
+    startValue = start
+  } else {
+    startValue = start
+    endValue = end
+  }
 }
 
 @Composable
