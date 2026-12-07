@@ -63,11 +63,11 @@ class RelayScheduleProgramTest {
   }
 
   @Test
-  fun `should mark not set and command modes as invalid`() {
-    assertThat(program(SuplaRelayMode.NOT_SET).isValid).isFalse()
+  fun `should mark command modes as invalid`() {
     assertThat(program(SuplaRelayMode.CMD_WEEKLY_SCHEDULE).isValid).isFalse()
     assertThat(program(SuplaRelayMode.CMD_SWITCH_TO_MANUAL).isValid).isFalse()
     assertThat(program(SuplaRelayMode.START_ON).isValid).isTrue()
+    assertThat(program(SuplaRelayMode.NOT_SET).isValid).isTrue()
   }
 
   @Test
