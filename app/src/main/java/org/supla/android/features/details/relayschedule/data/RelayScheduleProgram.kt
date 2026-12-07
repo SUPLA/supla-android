@@ -102,12 +102,12 @@ data class RelayScheduleProgram(
 
 private val SuplaRelayMode.isProgramMode: Boolean
   get() = when (this) {
+    SuplaRelayMode.NOT_SET,
     SuplaRelayMode.START_ON,
     SuplaRelayMode.START_OFF,
     SuplaRelayMode.FORCED_ON,
     SuplaRelayMode.FORCED_OFF,
     SuplaRelayMode.AUTOMATIC -> true
-    SuplaRelayMode.NOT_SET,
     SuplaRelayMode.CMD_WEEKLY_SCHEDULE,
     SuplaRelayMode.CMD_SWITCH_TO_MANUAL -> false
   }

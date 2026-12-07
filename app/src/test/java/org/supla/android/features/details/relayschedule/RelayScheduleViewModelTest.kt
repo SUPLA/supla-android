@@ -346,13 +346,6 @@ class RelayScheduleViewModelTest :
     // then
     assertThat(states.last()).isEqualTo(loadedState)
 
-    // when - try to select invalid program
-    viewModel.onScheduleProgramClick(SuplaScheduleProgram.PROGRAM_1)
-    viewModel.onScheduleProgramClick(SuplaScheduleProgram.PROGRAM_2)
-
-    // then
-    assertThat(states.last()).isEqualTo(loadedState)
-
     // when - select default program
     viewModel.onScheduleProgramClick(SuplaScheduleProgram.OFF)
 
