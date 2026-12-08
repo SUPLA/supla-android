@@ -458,6 +458,7 @@
   <string name="settings_notifications">Notificações</string>
   <string name="settings_localization">Localização (exata)</string>
   <string name="settings_permissions">Permissões</string>
+  <string name="settings_local_network">Rede local</string>
   <string name="settings_appearance">Aparência</string>
   <string name="settings_channel_list">Lista de canais</string>
   <string name="settings_security">Segurança</string>
@@ -599,6 +600,10 @@
   <string name="shading_system_extension">Desdobramento:</string>
   <string name="status_initializing">A iniciar…</string>
   <string name="status_try_again">Tente novamente</string>
+  <string name="status_local_network_permission_needed">Permita o acesso à rede local para se conectar a este servidor SUPLA.</string>
+  <string name="status_allow_local_network">Permitir acesso à rede local</string>
+  <string name="status_open_app_settings">Abrir configurações do aplicativo</string>
+  <string name="local_network_permission_settings_message">Permissão ausente. Verifique seu perfil no aplicativo SUPLA!</string>
   <string name="lock_screen_hello">Bem-vindo de volta!</string>
   <string name="lock_screen_enter_pin">Introduza o PIN</string>
   <string name="pin_setup_header">Defina o seu código PIN</string>
@@ -674,6 +679,8 @@
   <string name="add_wizard_network_manual_connect">Conectei-me à rede manualmente, continue.</string>
   <string name="add_wizard_add_more">Adicionar mais</string>
   <string name="add_wizard_repeat">Tente novamente</string>
+  <string name="add_wizard_location_permission_needed">Permita o acesso à localização exata para que o SUPLA possa identificar redes Wi-Fi durante a configuração.</string>
+  <string name="add_wizard_local_network_permission_needed">Permita o acesso à rede local para que o SUPLA possa se conectar ao dispositivo durante a configuração.</string>
   <string name="add_wizard_password_clarification">O registro de novos dispositivos na Nuvem está desativado. Ative-o manualmente ou forneça a senha da sua conta para que o assistente o ative automaticamente durante o registro de novos dispositivos.</string>
   <string name="add_wizard_password_rules">A palavra-passe deve ter pelo menos 8 caracteres e conter pelo menos uma letra maiúscula, uma letra minúscula e um número.</string>
   <string name="add_wizard_password_set_title">Definir senha do dispositivo</string>

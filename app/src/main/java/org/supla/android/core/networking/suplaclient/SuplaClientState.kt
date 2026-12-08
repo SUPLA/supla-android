@@ -182,7 +182,7 @@ sealed interface SuplaClientState {
         SuplaClientEvent.Lock -> Locked
         SuplaClientEvent.OnStart ->
           when (reason) {
-            Reason.AddWizardStarted -> null
+            Reason.AddWizardStarted, Reason.LocalNetworkPermissionNeeded -> null
             is Reason.NoNetwork -> Connecting(reason)
             else -> Connecting()
           }
@@ -210,6 +210,8 @@ sealed interface SuplaClientState {
     data object VersionError : Reason
 
     data object NoNetwork : Reason
+
+    data object LocalNetworkPermissionNeeded : Reason
 
     data object AppInBackground : Reason
 

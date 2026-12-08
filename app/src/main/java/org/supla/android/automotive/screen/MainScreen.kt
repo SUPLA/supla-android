@@ -209,6 +209,7 @@ class MainScreen(
 
   private fun getErrorMessage(result: SingleCall.Result, item: AndroidAutoItemEntity): Int {
     return when (result) {
+      SingleCall.Result.LocalNetworkPermissionNeeded -> R.string.local_network_permission_settings_message
       SingleCall.Result.Offline -> R.string.channel_offline
       SingleCall.Result.NotFound -> R.string.channel_not_found
       SingleCall.Result.Inactive -> if (item.subjectType.isScene) R.string.scene_inactive else R.string.android_auto_error

@@ -21,6 +21,7 @@ import org.supla.android.core.infrastructure.suplaclient.SingleCallProvider
 import org.supla.android.data.source.local.entity.complex.WidgetConfigurationDataEntity
 import org.supla.android.data.source.local.entity.custom.Phase
 import org.supla.android.data.source.remote.channel.SuplaElectricityMeasurementType
+import org.supla.android.lib.SuplaConst.SUPLA_RESULT_LOCAL_NETWORK_PERMISSION_REQUIRED
 import org.supla.android.lib.actions.SubjectType
 import org.supla.android.lib.singlecall.ElectricityMeterValue
 import org.supla.android.lib.singlecall.ResultException
@@ -68,6 +69,9 @@ class ElectricityMeterWidgetValueProvider(
       try {
         singleCall.getChannelValue(configuration.widgetConfiguration.subjectId)
       } catch (ex: ResultException) {
+        if (ex.result == SUPLA_RESULT_LOCAL_NETWORK_PERMISSION_REQUIRED) {
+          return WidgetValue.UnknownMissingPermission
+        }
         Timber.e(ex, "Could not load channel value")
         return if (ex.resultCode == SuplaResultCode.CHANNEL_IS_OFFLINE) {
           WidgetValue.Offline

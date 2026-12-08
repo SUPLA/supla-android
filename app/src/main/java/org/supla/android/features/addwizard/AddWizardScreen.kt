@@ -19,6 +19,7 @@ package org.supla.android.features.addwizard
 
 import android.Manifest
 import android.content.Context
+import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -30,11 +31,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.supla.android.core.networking.suplaclient.LocalNetworkPermission
 import org.supla.android.extensions.allGranted
-import org.supla.android.extensions.applicationName
 import org.supla.android.extensions.findActivity
 import org.supla.android.features.addwizard.view.View
 import org.supla.android.main.MainComposeNavigator
@@ -44,6 +49,7 @@ import org.supla.android.main.scaffold.LocalScaffoldPadding
 import org.supla.android.main.scaffold.screenPaddings
 import org.supla.android.main.view.BackOnlyTopBar
 import org.supla.android.ui.dialogs.AuthorizationDialog
+import org.supla.android.features.addwizard.model.AddWizardScreen as WizardStep
 
 @Composable
 fun AddWizardScreen(
@@ -74,18 +80,20 @@ private fun Content(
   viewModel: AddWizardViewModel
 ) {
   val context = LocalContext.current
+  var waitingForSettings by rememberSaveable { mutableStateOf(false) }
   val requestPermissionLauncher =
-    rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { isGranted ->
-      val allGranted = isGranted.values.fold(true) { acc, granted -> acc && granted }
-      if (!allGranted) {
-        viewModel.showMissingPermissionError(context.applicationName)
-      } else {
-        viewModel.registerSsidObserver()
-      }
+    rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+      handlePermissionResult(context, viewModel)
     }
 
   ViewModelHostBase(
     viewModel = viewModel,
+    onResume = {
+      if (waitingForSettings) {
+        waitingForSettings = false
+        handlePermissionResult(context, viewModel)
+      }
+    },
     eventHandler = {
       handleEvent(
         event = it,
@@ -107,7 +115,21 @@ private fun Content(
         viewModel.AuthorizationDialog(state = it)
       }
 
-      viewModel.View(viewState)
+      viewModel.View(
+        modelState = viewState,
+        onRequestPermissions = {
+          val missing = missingPermissions(context)
+          if (missing.isEmpty()) {
+            viewModel.onPermissionsGranted()
+          } else {
+            requestPermissionLauncher.launch(permissionsToRequest(missing))
+          }
+        },
+        onOpenAppSettings = {
+          waitingForSettings = true
+          navigator.navigateToSystemSettings()
+        }
+      )
     }
   }
 }
@@ -125,28 +147,47 @@ private fun checkPermissions(
   viewModel: AddWizardViewModel,
   requestPermissionLauncher: ManagedActivityResultLauncher<Array<String>, Map<String, @JvmSuppressWildcards Boolean>>
 ) {
-  val permissions = listOf(
-    Manifest.permission.ACCESS_NETWORK_STATE,
-    Manifest.permission.ACCESS_WIFI_STATE,
-    Manifest.permission.CHANGE_WIFI_STATE,
-    Manifest.permission.ACCESS_FINE_LOCATION,
-    Manifest.permission.CHANGE_NETWORK_STATE
-  )
-
-  if (context.allGranted(permissions)) {
-    viewModel.registerSsidObserver()
-    return
+  val missing = missingPermissions(context)
+  when {
+    missing.isEmpty() -> viewModel.onPermissionsGranted()
+    missing.any { permission -> context.findActivity()?.shouldShowRequestPermissionRationale(permission) == true } ->
+      viewModel.showMissingPermissions(permissionRequired(missing, canRequestAgain = true))
+    else -> requestPermissionLauncher.launch(permissionsToRequest(missing))
   }
-
-  val activity = context.findActivity()
-  val anyPermissionRevoked = permissions.fold(false) { acc, permission ->
-    acc || (activity?.shouldShowRequestPermissionRationale(permission) == true)
-  }
-
-  if (anyPermissionRevoked) {
-    viewModel.showMissingPermissionError(context.applicationName)
-    return
-  }
-
-  requestPermissionLauncher.launch(permissions.subList(0, 4).toTypedArray())
 }
+
+private fun missingPermissions(context: Context): List<String> =
+  buildList {
+    if (!context.allGranted(listOf(Manifest.permission.ACCESS_FINE_LOCATION))) {
+      add(Manifest.permission.ACCESS_FINE_LOCATION)
+    }
+    if (LocalNetworkPermission.status(context) == LocalNetworkPermission.Status.Denied) {
+      add(Manifest.permission.ACCESS_LOCAL_NETWORK)
+    }
+  }
+
+private fun permissionsToRequest(missing: List<String>): Array<String> =
+  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && Manifest.permission.ACCESS_FINE_LOCATION in missing) {
+    (missing + Manifest.permission.ACCESS_COARSE_LOCATION).toTypedArray()
+  } else {
+    missing.toTypedArray()
+  }
+
+private fun handlePermissionResult(context: Context, viewModel: AddWizardViewModel) {
+  val missing = missingPermissions(context)
+  if (missing.isEmpty()) {
+    viewModel.onPermissionsGranted()
+  } else {
+    val activity = context.findActivity()
+    viewModel.showMissingPermissions(
+      permissionRequired(missing, canRequestAgain = missing.all { activity?.shouldShowRequestPermissionRationale(it) == true })
+    )
+  }
+}
+
+private fun permissionRequired(missing: List<String>, canRequestAgain: Boolean) =
+  WizardStep.PermissionRequired(
+    locationMissing = Manifest.permission.ACCESS_FINE_LOCATION in missing,
+    localNetworkMissing = Manifest.permission.ACCESS_LOCAL_NETWORK in missing,
+    canRequestAgain = canRequestAgain
+  )

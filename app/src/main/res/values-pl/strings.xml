@@ -465,6 +465,7 @@
   <string name="settings_notifications">Powiadomienia</string>
   <string name="settings_localization">Lokalizacja (dokładna)</string>
   <string name="settings_permissions">Uprawnienia</string>
+  <string name="settings_local_network">Sieć lokalna</string>
   <string name="settings_appearance">Wygląd</string>
   <string name="settings_channel_list">Lista kanałów</string>
   <string name="settings_security">Bezpieczeństwo</string>
@@ -613,6 +614,10 @@
   <string name="shading_system_extension">Rozwinięcie:</string>
   <string name="status_initializing">Uruchamianie…</string>
   <string name="status_try_again">Spróbuj ponownie</string>
+  <string name="status_local_network_permission_needed">Zezwól na dostęp do sieci lokalnej, aby połączyć się z tym serwerem SUPLA.</string>
+  <string name="status_allow_local_network">Zezwól na dostęp do sieci lokalnej</string>
+  <string name="status_open_app_settings">Otwórz ustawienia aplikacji</string>
+  <string name="local_network_permission_settings_message">Brak uprawnienia. Sprawdź swój profil w SUPLI!</string>
   <string name="lock_screen_hello">Witaj ponownie!</string>
   <string name="lock_screen_enter_pin">Wprowadź PIN</string>
   <string name="pin_setup_header">Zdefiniuj swój kod PIN</string>
@@ -775,6 +780,8 @@
   <string name="add_wizard_network_manual_connect">Podłączyłem do sieci ręcznie, kontynuuj.</string>
   <string name="add_wizard_add_more">Dodaj kolejne</string>
   <string name="add_wizard_repeat">Spróbuj ponownie</string>
+  <string name="add_wizard_location_permission_needed">Zezwól na dostęp do dokładnej lokalizacji, aby SUPLA mogła rozpoznawać sieci Wi-Fi podczas konfiguracji.</string>
+  <string name="add_wizard_local_network_permission_needed">Zezwól na dostęp do sieci lokalnej, aby SUPLA mogła połączyć się z urządzeniem podczas konfiguracji.</string>
   <string name="add_wizard_password_clarification">Rejestracja nowych urządzeń w Cloud jest wyłączona. Włącz ją ręcznie lub podaj hasło do Twojego konta, aby kreator samodzielnie ją włączył na czas rejestracji nowych urządzeń.</string>
   <string name="add_wizard_password_rules">Ustaw hasło, które zabezpiecza urządzenie przed zmianami przez osoby nieuprawnione (hasło do strony https://192.168.4.1).\n\nHasło powinno mieć co najmniej 8 znaków i zawierać co najmniej jedną wielką literę, jedną małą literę oraz jedną cyfrę.</string>
   <string name="add_wizard_password_set_title">Ustaw hasło do urządzenia</string>

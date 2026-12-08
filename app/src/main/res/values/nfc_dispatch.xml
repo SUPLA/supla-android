@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <bool name="legacy_ndef_dispatch_enabled">true</bool>
+  <bool name="protected_ndef_dispatch_enabled">false</bool>
+</resources>

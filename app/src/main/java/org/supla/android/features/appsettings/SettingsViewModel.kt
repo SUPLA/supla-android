@@ -27,6 +27,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import org.supla.android.R
 import org.supla.android.core.branding.Configuration
+import org.supla.android.core.networking.suplaclient.LocalNetworkPermission
 import org.supla.android.core.permissions.PermissionsHelper
 import org.supla.android.core.storage.ApplicationPreferences
 import org.supla.android.core.storage.EncryptedPreferences
@@ -75,7 +76,8 @@ class SettingsViewModel @Inject constructor(
         batteryWarningLevel = preferences.batteryWarningLevel.toString(),
         androidAutoSupported = Configuration.ANDROID_AUTO_SUPPORT,
         notificationsAllowed = areNotificationsEnabled(),
-        locationAllowed = isLocationPermissionGranted()
+        locationAllowed = isLocationPermissionGranted(),
+        localNetworkPermission = LocalNetworkPermission.status(permissionsHelper)
       )
     }
   }
@@ -237,5 +239,6 @@ data class SettingsViewState(
   val batteryWarningLevel: String = "10",
   val androidAutoSupported: Boolean = false,
   val notificationsAllowed: Boolean = true,
-  val locationAllowed: Boolean = false
+  val locationAllowed: Boolean = false,
+  val localNetworkPermission: LocalNetworkPermission.Status = LocalNetworkPermission.Status.NotRequired
 ) : ViewState()

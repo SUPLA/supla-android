@@ -3,6 +3,7 @@
   xmlns:tools="http://schemas.android.com/tools">
 
   <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
   <uses-permission android:name="android.permission.VIBRATE" />
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
   <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
@@ -43,7 +44,7 @@
     android:roundIcon="@mipmap/ic_launcher_round"
     android:supportsRtl="true"
     android:theme="@style/AppTheme.Light"
-    android:usesCleartextTraffic="true">
+    android:networkSecurityConfig="@xml/network_security_config">
 
     <meta-data
       android:name="com.google.firebase.messaging.default_notification_icon"
@@ -158,9 +159,15 @@
         <action android:name="android.intent.action.VIEW" />
         <category android:name="android.intent.category.DEFAULT" />
         <category android:name="android.intent.category.BROWSABLE" />
-        <data android:scheme="https" android:host="supla.org" android:pathPrefix="/tag/"/>
+        <data android:scheme="https" android:host="supla.org" android:pathPrefix="/tag/" />
       </intent-filter>
+    </activity>
 
+    <activity-alias
+      android:name=".features.nfc.call.LegacyNdefDispatch"
+      android:targetActivity=".features.nfc.call.CallTagActionActivity"
+      android:enabled="@bool/legacy_ndef_dispatch_enabled"
+      android:exported="true">
       <intent-filter>
         <action android:name="android.nfc.action.NDEF_DISCOVERED" />
         <category android:name="android.intent.category.DEFAULT" />
@@ -173,7 +180,27 @@
         <category android:name="android.intent.category.DEFAULT" />
         <data android:mimeType="application/vnd.org.supla.tag" />
       </intent-filter>
-    </activity>
+    </activity-alias>
+
+    <activity-alias
+      android:name=".features.nfc.call.ProtectedNdefDispatch"
+      android:targetActivity=".features.nfc.call.CallTagActionActivity"
+      android:enabled="@bool/protected_ndef_dispatch_enabled"
+      android:exported="true"
+      android:permission="android.permission.DISPATCH_NFC_MESSAGE">
+      <intent-filter>
+        <action android:name="android.nfc.action.NDEF_DISCOVERED" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="https" android:host="supla.org" android:pathPrefix="/tag/" />
+      </intent-filter>
+
+      <intent-filter>
+        <action android:name="android.nfc.action.NDEF_DISCOVERED" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:mimeType="application/vnd.org.supla.tag" />
+      </intent-filter>
+    </activity-alias>
 
     <service
       android:name=".core.notifications.NotificationMessagingService"

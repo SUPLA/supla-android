@@ -260,6 +260,8 @@ abstract class WidgetCommandWorkerBase(
 
   private fun handleUpdateResult(result: SingleCall.Result, configuration: WidgetConfiguration) =
     when (result) {
+      SingleCall.Result.LocalNetworkPermissionNeeded ->
+        showToast(applicationContext.getString(R.string.local_network_permission_settings_message), Toast.LENGTH_LONG)
       is SingleCall.Result.AccessError ->
         showToast(
           applicationContext.resources.getString(R.string.widget_command_no_access, result.code),

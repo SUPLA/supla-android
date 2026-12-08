@@ -469,6 +469,7 @@
   <string name="settings_notifications">Értesítések</string>
   <string name="settings_localization">Helyszín (pontos)</string>
   <string name="settings_permissions">Jogosultságok</string>
+  <string name="settings_local_network">Helyi hálózat</string>
   <string name="settings_appearance">Megjelenés</string>
   <string name="settings_channel_list">Csatornalista</string>
   <string name="settings_security">Biztonság</string>
@@ -610,6 +611,10 @@
   <string name="shading_system_extension">Hosszabbítás:</string>
   <string name="status_initializing">Indítás…</string>
   <string name="status_try_again">Próbálja újra</string>
+  <string name="status_local_network_permission_needed">A SUPLA-szerverhez való csatlakozáshoz engedélyezze a helyi hálózat elérését.</string>
+  <string name="status_allow_local_network">Helyi hálózat elérésének engedélyezése</string>
+  <string name="status_open_app_settings">Alkalmazásbeállítások megnyitása</string>
+  <string name="local_network_permission_settings_message">Hiányzik az engedély. Ellenőrizd a profilodat a SUPLA alkalmazásban!</string>
   <string name="lock_screen_hello">Üdvözöljük újra!</string>
   <string name="lock_screen_enter_pin">Adja meg a PIN kódot</string>
   <string name="pin_setup_header">Erősítse meg a PIN kódját</string>
@@ -684,6 +689,8 @@
   <string name="add_wizard_network_manual_connect">Kézzel csatlakoztam a hálózathoz, folytassa.</string>
   <string name="add_wizard_add_more">Többet hozzáad</string>
   <string name="add_wizard_repeat">Próbáld újra</string>
+  <string name="add_wizard_location_permission_needed">Engedélyezd a hozzáférést a pontos helyadatokhoz, hogy a SUPLA felismerhesse a Wi-Fi-hálózatokat a beállítás során.</string>
+  <string name="add_wizard_local_network_permission_needed">Engedélyezd a hozzáférést a helyi hálózathoz, hogy a SUPLA csatlakozhasson az eszközhöz a beállítás során.</string>
   <string name="add_wizard_password_clarification">Az új eszközök regisztrációja a felhőben le van tiltva. Engedélyezze manuálisan, vagy adja meg fiókja jelszavát, hogy a varázsló automatikusan engedélyezze az új eszközök regisztrációjának idejére.</string>
   <string name="add_wizard_password_rules">A jelszónak legalább 8 karakter hosszúnak kell lennie, és tartalmaznia kell legalább egy nagybetűt, egy kisbetűt és egy számot.</string>
   <string name="add_wizard_password_set_title">Eszközjelszó beállítása</string>

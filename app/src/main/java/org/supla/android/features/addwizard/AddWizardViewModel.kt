@@ -283,7 +283,7 @@ class AddWizardViewModel @Inject constructor(
           updateState { it.copy(processing = true) }
         }
       }
-      is AddWizardScreen.Message, is AddWizardScreen.Success ->
+      is AddWizardScreen.Message, is AddWizardScreen.PermissionRequired, is AddWizardScreen.Success ->
         sendEvent(AddWizardViewEvent.Close(suplaClientStateHolder.isNotFinished))
     }
   }
@@ -348,18 +348,14 @@ class AddWizardViewModel @Inject constructor(
     }
   }
 
-  fun showMissingPermissionError(appName: String) {
-    updateState {
-      it.openOnly(
-        screen = AddWizardScreen.Message(
-          message = localizedString(R.string.wizard_not_enought_permissions, appName),
-          showRepeat = false
-        )
-      )
-    }
+  fun showMissingPermissions(screen: AddWizardScreen.PermissionRequired) {
+    updateState { it.openOnly(screen) }
   }
 
-  fun registerSsidObserver() {
+  fun onPermissionsGranted() {
+    if (currentState().screen is AddWizardScreen.PermissionRequired) {
+      updateState { it.openOnly(AddWizardScreen.Welcome) }
+    }
     currentWifiNetworkInfoProvider.register()
   }
 

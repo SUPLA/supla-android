@@ -23,10 +23,12 @@ import io.reactivex.rxjava3.disposables.Disposable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.supla.android.R
+import org.supla.android.core.networking.suplaclient.LocalNetworkPermission
 import org.supla.android.core.networking.suplaclient.SuplaClientEvent
 import org.supla.android.core.networking.suplaclient.SuplaClientProvider
 import org.supla.android.core.networking.suplaclient.SuplaClientState
 import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
+import org.supla.android.core.permissions.PermissionsHelper
 import org.supla.android.core.ui.BaseViewModel
 import org.supla.android.core.ui.ViewEvent
 import org.supla.android.data.source.ProfileRepository
@@ -49,6 +51,7 @@ import javax.inject.Inject
 class StatusViewModel @Inject constructor(
   private val suplaClientStateHolder: SuplaClientStateHolder,
   private val disconnectUseCase: DisconnectUseCase,
+  private val permissionsHelper: PermissionsHelper,
   override val suplaClientProvider: SuplaClientProvider,
   override val profileRepository: ProfileRepository,
   override val loginUseCase: LoginUseCase,
@@ -107,6 +110,14 @@ class StatusViewModel @Inject constructor(
     stateDisposable?.dispose()
   }
 
+  fun onResume() {
+    if (isWaitingForLocalNetworkPermission() &&
+      LocalNetworkPermission.status(permissionsHelper) == LocalNetworkPermission.Status.Granted
+    ) {
+      onTryAgain()
+    }
+  }
+
   override fun onCancelAndGoToProfilesClick() {
     disconnectAndOpenProfiles()
   }
@@ -114,6 +125,15 @@ class StatusViewModel @Inject constructor(
   override fun onTryAgain() {
     suplaClientStateHolder.handleEvent(SuplaClientEvent.Initialized)
   }
+
+  fun onLocalNetworkPermissionGranted() {
+    if (isWaitingForLocalNetworkPermission()) {
+      onTryAgain()
+    }
+  }
+
+  private fun isWaitingForLocalNetworkPermission(): Boolean =
+    suplaClientStateHolder.stateOrNull() == SuplaClientState.Finished(SuplaClientState.Reason.LocalNetworkPermissionNeeded)
 
   override fun updateAuthorizationDialogState(updater: (AuthorizationDialogState?) -> AuthorizationDialogState?) {
     updateState { it.copy(authorizationDialogState = updater(it.authorizationDialogState)) }
@@ -143,7 +163,11 @@ class StatusViewModel @Inject constructor(
 
     updateState {
       it.copy(
-        viewType = StatusViewState.ViewType.ERROR,
+        viewType = if (state.reason == SuplaClientState.Reason.LocalNetworkPermissionNeeded) {
+          StatusViewState.ViewType.LOCAL_NETWORK_PERMISSION_NEEDED
+        } else {
+          StatusViewState.ViewType.ERROR
+        },
         errorDescription = state.reason?.let { error -> getErrorDescription(error) }
       )
     }
@@ -158,6 +182,7 @@ class StatusViewModel @Inject constructor(
           null
         }
       is SuplaClientState.Reason.RegisterError -> reason.error.codeToString(true)
+      SuplaClientState.Reason.LocalNetworkPermissionNeeded -> localizedString(R.string.status_local_network_permission_needed)
       SuplaClientState.Reason.NoNetwork,
       SuplaClientState.Reason.VersionError,
       SuplaClientState.Reason.AppInBackground,
@@ -194,6 +219,6 @@ data class StatusViewState(
   override val authorizationDialogState: AuthorizationDialogState? = null
 ) : AuthorizationModelState() {
   enum class ViewType {
-    CONNECTING, ERROR
+    CONNECTING, ERROR, LOCAL_NETWORK_PERMISSION_NEEDED
   }
 }

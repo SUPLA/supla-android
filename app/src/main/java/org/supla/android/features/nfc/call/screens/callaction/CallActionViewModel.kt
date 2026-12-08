@@ -38,6 +38,7 @@ import org.supla.android.tools.SuplaThreading
 import org.supla.core.shared.usecase.GetCaptionUseCase
 import timber.log.Timber
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val STEP_MIN_TIME_MS = 200
 private const val SUCCESS_DELAY_MS: Long = 2000
@@ -65,6 +66,12 @@ class CallActionViewModel @Inject constructor(
 
   override fun configureTag(id: Long) {
     sendEvent(CallActionViewEvent.EditMissingAction(id))
+  }
+
+  override fun retryAfterLocalNetworkPermission() {
+    val failure = currentState().step.asFailure?.type as? TagProcessingStep.FailureType.LocalNetworkPermissionNeeded ?: return
+    setState(TagProcessingStep.Pending)
+    viewModelScope.launch { performAction(failure.tagUuid) }
   }
 
   fun onLaunchWithUrl(url: String?, readOnly: Boolean) {
@@ -133,12 +140,13 @@ class CallActionViewModel @Inject constructor(
     when (result) {
       SingleCall.Result.Success -> {
         setState(TagProcessingStep.Success)
-        delay(SUCCESS_DELAY_MS)
+        delay(SUCCESS_DELAY_MS.milliseconds)
         sendEvent(CallActionViewEvent.Close)
       }
       SingleCall.Result.NotFound -> setErrorState(TagProcessingStep.FailureType.ChannelNotFound(tag.tagEntity.id))
       SingleCall.Result.Offline -> setErrorState(TagProcessingStep.FailureType.ChannelOffline)
       SingleCall.Result.Inactive -> setErrorState(TagProcessingStep.FailureType.SceneInactive)
+      SingleCall.Result.LocalNetworkPermissionNeeded -> setErrorState(TagProcessingStep.FailureType.LocalNetworkPermissionNeeded(tagUuid))
       is SingleCall.Result.AccessError,
       is SingleCall.Result.CommandError,
       is SingleCall.Result.ConnectionError,
@@ -186,6 +194,7 @@ private val SingleCall.Result.toNfcCallResult: NfcCallResult
     is SingleCall.Result.CommandError,
     is SingleCall.Result.ConnectionError,
     SingleCall.Result.Inactive,
+    SingleCall.Result.LocalNetworkPermissionNeeded,
     SingleCall.Result.NoSuchProfile,
     SingleCall.Result.NotFound,
     SingleCall.Result.Offline,

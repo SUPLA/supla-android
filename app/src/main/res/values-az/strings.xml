@@ -458,6 +458,7 @@
   <string name="settings_notifications">Bildirişlər</string>
   <string name="settings_localization">Yerləşdirmə (dəqiq)</string>
   <string name="settings_permissions">İcazələr</string>
+  <string name="settings_local_network">Yerli şəbəkə</string>
   <string name="settings_appearance">Görünüş</string>
   <string name="settings_channel_list">Kanal siyahısı</string>
   <string name="settings_security">Təhlükəsizlik</string>
@@ -606,6 +607,10 @@
   <string name="shading_system_extension">Uzantı:</string>
   <string name="status_initializing">Başlanır…</string>
   <string name="status_try_again">Yenidən cəhd et</string>
+  <string name="status_local_network_permission_needed">Bu SUPLA serverinə qoşulmaq üçün yerli şəbəkəyə girişə icazə verin.</string>
+  <string name="status_allow_local_network">Yerli şəbəkəyə girişə icazə ver</string>
+  <string name="status_open_app_settings">Tətbiq ayarlarını aç</string>
+  <string name="local_network_permission_settings_message">İcazə yoxdur. SUPLA-da profilinizi yoxlayın!</string>
   <string name="lock_screen_hello">Xoş gəlmisiniz!</string>
   <string name="lock_screen_enter_pin">PIN daxil edin</string>
   <string name="pin_setup_header">PIN kodunuzu təyin edin</string>
@@ -769,6 +774,8 @@
   <string name="add_wizard_network_manual_connect">Şəbəkəyə əl ilə qoşuldum, davam et.</string>
   <string name="add_wizard_add_more">Daha əlavə et</string>
   <string name="add_wizard_repeat">Yenidən cəhd et</string>
+  <string name="add_wizard_location_permission_needed">Quraşdırma zamanı SUPLA-nın Wi-Fi şəbəkələrini müəyyən edə bilməsi üçün dəqiq məkan məlumatlarına girişə icazə verin.</string>
+  <string name="add_wizard_local_network_permission_needed">Quraşdırma zamanı SUPLA-nın cihaza qoşula bilməsi üçün yerli şəbəkəyə girişə icazə verin.</string>
   <string name="add_wizard_password_clarification">Buludda yeni cihazların qeydiyyatı deaktivdir. Bunu əl ilə aktiv edin və ya sehrbazın yeni cihaz qeydiyyatı zamanı avtomatik aktiv etməsi üçün hesab şifrənizi təqdim edin.</string>
   <string name="add_wizard_password_rules">Şifrə ən azı 8 simvol olmalı, ən azı bir böyük hərf, bir kiçik hərf və bir rəqəm içerməlidir.</string>
   <string name="add_wizard_password_set_title">Cihaz şifrəsini təyin et</string>

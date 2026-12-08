@@ -17,8 +17,13 @@ package org.supla.android.features.status
  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.supla.android.core.networking.suplaclient.LocalNetworkPermission
 import org.supla.android.main.MainComposeNavigator
 import org.supla.android.main.MainRoute
 import org.supla.android.main.ViewModelHost
@@ -29,8 +34,16 @@ fun StatusScreen(
   navigator: MainComposeNavigator,
   viewModel: StatusViewModel = hiltViewModel()
 ) {
+  val context = LocalContext.current
+  val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+    if (granted) {
+      viewModel.onLocalNetworkPermissionGranted()
+    }
+  }
+
   ViewModelHost(
     viewModel = viewModel,
+    onResume = viewModel::onResume,
     eventHandler = { event ->
       when (event) {
         StatusViewEvent.NavigateToMain -> navigator.replaceTop(MainRoute.List)
@@ -41,6 +54,14 @@ fun StatusScreen(
     viewState.authorizationDialogState?.let {
       viewModel.AuthorizationDialog(state = it)
     }
-    viewModel.View(viewState)
+    viewModel.View(
+      viewState = viewState,
+      onRequestLocalNetworkPermission = {
+        if (LocalNetworkPermission.status(context) != LocalNetworkPermission.Status.NotRequired) {
+          permissionLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
+        }
+      },
+      onOpenAppSettings = navigator::navigateToSystemSettings
+    )
   }
 }
