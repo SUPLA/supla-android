@@ -190,6 +190,13 @@ fun DeveloperInfoScope.View(
         onClick = { sendZwaveErrorEvent() }
       )
     }
+    Button(
+      text = "Crash \uD83D\uDCA5",
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = Distance.default),
+      onClick = { throw IllegalStateException("Crash test!") }
+    )
 
     HeaderLarge(
       text = stringResource(R.string.developer_info_database_section),

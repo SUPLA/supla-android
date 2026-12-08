@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The server sends this resource name in the FCM payload. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@string/push_notification_limit_exceeded" />

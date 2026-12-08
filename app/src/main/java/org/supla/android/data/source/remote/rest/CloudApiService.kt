@@ -112,8 +112,8 @@ interface CloudApiService {
 }
 
 data class CloudApiAuthRequest(
-  val username: String,
-  val password: String
+  @SerializedName("username") val username: String,
+  @SerializedName("password") val password: String
 )
 
 data class CloudApiAuthResponse(

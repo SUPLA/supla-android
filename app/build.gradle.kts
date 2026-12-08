@@ -48,12 +48,21 @@ android {
 
   buildTypes {
     getByName("release") {
-      isMinifyEnabled = false
+      isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
     create("internaltest") {
       initWith(buildTypes.getByName("debug"))
       applicationIdSuffix = ".t"
+
+      if (providers.gradleProperty("minifyInternaltest").map(String::toBoolean).getOrElse(false)) {
+        // A debuggable variant runs R8 in debug mode and keeps the original names.
+        isDebuggable = false
+        isMinifyEnabled = true
+        isShrinkResources = true
+        setProguardFiles(buildTypes.getByName("release").proguardFiles)
+      }
     }
     create("internalTestRelease") {
       initWith(buildTypes.getByName("release"))
@@ -76,7 +85,8 @@ android {
 
   splits {
     abi {
-      isEnable = true
+      // Resource shrinking requires a single APK output when building the app bundle.
+      isEnable = providers.gradleProperty("splitApksByAbi").map(String::toBoolean).getOrElse(false)
       reset()
       include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
       isUniversalApk = true

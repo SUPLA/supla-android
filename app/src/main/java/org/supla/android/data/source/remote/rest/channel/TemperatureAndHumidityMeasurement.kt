@@ -22,6 +22,6 @@ import java.util.Date
 
 data class TemperatureAndHumidityMeasurement(
   @SerializedName("date_timestamp") override val date: Date,
-  val temperature: Float,
-  val humidity: Float
+  @SerializedName("temperature") val temperature: Float,
+  @SerializedName("humidity") val humidity: Float
 ) : Measurement

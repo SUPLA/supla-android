@@ -28,8 +28,8 @@ enum class HistoryMeasurementType(val type: String) {
 
 data class HistoryMeasurement(
   @SerializedName("date_timestamp") override val date: Date,
-  val phaseNo: Int,
-  val min: Float,
-  val max: Float,
-  val avg: Float
+  @SerializedName("phaseNo") val phaseNo: Int,
+  @SerializedName("min") val min: Float,
+  @SerializedName("max") val max: Float,
+  @SerializedName("avg") val avg: Float
 ) : Measurement
