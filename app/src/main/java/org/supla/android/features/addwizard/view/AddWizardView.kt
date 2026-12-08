@@ -61,7 +61,11 @@ interface AddWizardScope :
 }
 
 @Composable
-fun AddWizardScope.View(modelState: AddWizardViewModelState) {
+fun AddWizardScope.View(
+  modelState: AddWizardViewModelState,
+  onRequestPermissions: () -> Unit,
+  onOpenAppSettings: () -> Unit
+) {
   Box(
     modifier = Modifier
       .fillMaxSize()
@@ -79,6 +83,7 @@ fun AddWizardScope.View(modelState: AddWizardViewModelState) {
         )
       AddWizardScreen.Welcome, null -> AddWizardWelcomeView()
       is AddWizardScreen.Message -> AddWizardMessageView(screen)
+      is AddWizardScreen.PermissionRequired -> AddWizardPermissionView(screen, onRequestPermissions, onOpenAppSettings)
       is AddWizardScreen.Success -> AddWizardSuccessView(modelState.parameters)
     }
 

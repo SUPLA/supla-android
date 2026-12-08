@@ -465,6 +465,7 @@
   <string name="settings_notifications">Ειδοποιήσεις</string>
   <string name="settings_localization">Τοποθεσία (ακριβής)</string>
   <string name="settings_permissions">Δικαιώματα</string>
+  <string name="settings_local_network">Τοπικό δίκτυο</string>
   <string name="settings_appearance">Εμφάνιση</string>
   <string name="settings_channel_list">Λίστα καναλιών</string>
   <string name="settings_security">Ασφάλεια</string>
@@ -606,6 +607,10 @@
   <string name="shading_system_extension">Επέκταση:</string>
   <string name="status_initializing">Θέση σε λειτουργία…</string>
   <string name="status_try_again">Δοκιμάστε ξανά</string>
+  <string name="status_local_network_permission_needed">Επιτρέψτε την πρόσβαση στο τοπικό δίκτυο για να συνδεθείτε σε αυτόν τον διακομιστή SUPLA.</string>
+  <string name="status_allow_local_network">Να επιτρέπεται η πρόσβαση στο τοπικό δίκτυο</string>
+  <string name="status_open_app_settings">Άνοιγμα ρυθμίσεων εφαρμογής</string>
+  <string name="local_network_permission_settings_message">Λείπει η άδεια πρόσβασης. Ελέγξτε το προφίλ σας στην εφαρμογή SUPLA!</string>
   <string name="lock_screen_hello">Καλώς ήρθατε πίσω!</string>
   <string name="lock_screen_enter_pin">Εισαγωγή ΡΙΝ</string>
   <string name="pin_setup_header">Ορίστε το PIN σας</string>
@@ -681,6 +686,8 @@
   <string name="add_wizard_network_manual_connect">Συνδέθηκα χειροκίνητα στο δίκτυο, συνεχίστε.</string>
   <string name="add_wizard_add_more">Πρόσθεσε κι άλλα</string>
   <string name="add_wizard_repeat">Προσπάθησε ξανά</string>
+  <string name="add_wizard_location_permission_needed">Επιτρέψτε την πρόσβαση στην ακριβή τοποθεσία, ώστε η SUPLA να μπορεί να αναγνωρίζει δίκτυα Wi-Fi κατά τη διαμόρφωση.</string>
+  <string name="add_wizard_local_network_permission_needed">Επιτρέψτε την πρόσβαση στο τοπικό δίκτυο, ώστε η SUPLA να μπορεί να συνδεθεί στη συσκευή κατά τη διαμόρφωση.</string>
   <string name="add_wizard_password_clarification">Η εγγραφή νέων συσκευών στο Cloud είναι απενεργοποιημένη. Ενεργοποιήστε την χειροκίνητα ή δώστε τον κωδικό πρόσβασης του λογαριασμού σας για να την ενεργοποιήσει αυτόματα ο οδηγός κατά την εγγραφή νέων συσκευών.</string>
   <string name="add_wizard_password_rules">Ο κωδικός πρόσβασης πρέπει να έχει μήκος τουλάχιστον 8 χαρακτήρες και να περιέχει τουλάχιστον ένα κεφαλαίο, ένα πεζό γράμμα και έναν αριθμό.</string>
   <string name="add_wizard_password_set_title">Ορισμός κωδικού πρόσβασης συσκευής</string>

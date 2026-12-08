@@ -244,6 +244,43 @@ class CallActionViewModelTest :
   }
 
   @Test
+  fun `should wait for explicit retry after local network permission is needed`() {
+    mockkObject(NativeLoader)
+    every { NativeLoader.loadLibrary(any()) } just Runs
+
+    val tagUuid = "123"
+    val profileId = 2L
+    val tagId = 3L
+    val tag: NfcTagDataEntity = mockk {
+      every { tagEntity } returns mockk {
+        every { id } returns tagId
+        every { name } returns "name"
+        every { actionId } returns null
+        every { configuration } returns NfcTagEntity.Configuration(profileId, SubjectType.CHANNEL, 1, ActionId.TOGGLE)
+      }
+      every { name(any()) } returns LocalizedString.Empty
+    }
+    val singleCall: SingleCall = mockk {
+      every { executeAction(any()) } returnsMany listOf(SingleCall.Result.LocalNetworkPermissionNeeded, SingleCall.Result.Success)
+    }
+    every { dateProvider.currentTimestamp() } returnsMany listOf(1L, 500L, 501L, 1_000L)
+    every { singleCallProvider.provide(profileId) } returns singleCall
+    coEvery { nfcTagRepository.findByUuidWithDependencies(tagUuid) } returns tag
+    coEvery { nfcCallRepository.insert(tagId, NfcCallResult.FAILURE) } returns 1L
+    coEvery { nfcCallRepository.insert(tagId, NfcCallResult.SUCCESS) } returns 2L
+
+    viewModel.onLaunchWithId(tagUuid, false)
+
+    assertThat(states.last().step).isEqualTo(TagProcessingStep.Failure(TagProcessingStep.FailureType.LocalNetworkPermissionNeeded(tagUuid)))
+    verify(exactly = 1) { singleCall.executeAction(any()) }
+
+    viewModel.retryAfterLocalNetworkPermission()
+
+    assertThat(states.last().step).isEqualTo(TagProcessingStep.Success)
+    verify(exactly = 2) { singleCall.executeAction(any()) }
+  }
+
+  @Test
   fun `should handle nfc tag only once`() {
     // given
     mockkObject(NativeLoader)

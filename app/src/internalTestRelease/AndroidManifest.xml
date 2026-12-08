@@ -7,6 +7,14 @@
       android:launchMode="singleTop"
       android:exported="true"
       tools:node="remove" />
+    <activity-alias
+      android:name=".features.nfc.call.LegacyNdefDispatch"
+      android:targetActivity=".features.nfc.call.CallTagActionActivity"
+      tools:node="remove" />
+    <activity-alias
+      android:name=".features.nfc.call.ProtectedNdefDispatch"
+      android:targetActivity=".features.nfc.call.CallTagActionActivity"
+      tools:node="remove" />
   </application>
 
 </manifest>

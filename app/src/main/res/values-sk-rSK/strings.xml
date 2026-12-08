@@ -470,6 +470,7 @@
   <string name="settings_notifications">Upozornenia</string>
   <string name="settings_localization">Lokalizácia (presná)</string>
   <string name="settings_permissions">Oprávnenia</string>
+  <string name="settings_local_network">Miestna sieť</string>
   <string name="settings_appearance">Vzhľad</string>
   <string name="settings_channel_list">Zoznam kanálov</string>
   <string name="settings_security">Zabezpečenie</string>
@@ -611,6 +612,10 @@
   <string name="shading_system_extension">Rozvinutie:</string>
   <string name="status_initializing">Zapínanie…</string>
   <string name="status_try_again">Skúsiť znovu</string>
+  <string name="status_local_network_permission_needed">Povoľte prístup k miestnej sieti, aby ste sa mohli pripojiť k tomuto serveru SUPLA.</string>
+  <string name="status_allow_local_network">Povoliť prístup k miestnej sieti</string>
+  <string name="status_open_app_settings">Otvoriť nastavenia aplikácie</string>
+  <string name="local_network_permission_settings_message">Chýba povolenie. Skontrolujte svoj profil v aplikácii SUPLA!</string>
   <string name="lock_screen_hello">Vitajte späť!</string>
   <string name="lock_screen_enter_pin">Zadať PIN</string>
   <string name="pin_setup_header">Definovať PIN kód</string>
@@ -685,6 +690,8 @@
   <string name="add_wizard_network_manual_connect">Pripojil som sa k sieti ručne, pokračujte.</string>
   <string name="add_wizard_add_more">Pridať ďalšie</string>
   <string name="add_wizard_repeat">Skúsiť znova</string>
+  <string name="add_wizard_location_permission_needed">Povoľte prístup k presnej polohe, aby SUPLA mohla pri nastavovaní rozpoznať siete Wi-Fi.</string>
+  <string name="add_wizard_local_network_permission_needed">Povoľte prístup k miestnej sieti, aby sa SUPLA mohla pri nastavovaní pripojiť k zariadeniu.</string>
   <string name="add_wizard_password_clarification">Registrácia nových zariadení v Cloude je vypnutá. Povoľte ju manuálne alebo zadajte heslo k vášmu účtu, aby ju sprievodca automaticky povolil počas registrácie nových zariadení.</string>
   <string name="add_wizard_password_rules">Heslo by malo mať aspoň 8 znakov a obsahovať minimálne jedno veľké, jedno malé písmeno a jednu číslicu.</string>
   <string name="add_wizard_password_set_title">Nastaviť heslo zariadenia</string>

@@ -17,6 +17,12 @@ package org.supla.android.features.nfc.call.screens.callaction
  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
 
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,7 +36,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -38,8 +50,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import org.supla.android.R
+import org.supla.android.core.networking.suplaclient.LocalNetworkPermission
+import org.supla.android.core.networking.suplaclient.LocalNetworkPermission.Status
 import org.supla.android.core.shared.invoke
 import org.supla.android.core.ui.ViewState
 import org.supla.android.core.ui.theme.Distance
@@ -59,10 +76,15 @@ import org.supla.android.ui.views.texts.BodyLarge
 import org.supla.android.ui.views.texts.TitleLarge
 import org.supla.core.shared.infrastructure.LocalizedString
 
+private val LocalNetworkPermissionChecker = staticCompositionLocalOf<(Context) -> Status> {
+  LocalNetworkPermission::status
+}
+
 interface CallActionScreenScope {
   fun close()
   fun addNewTag(uuid: String)
   fun configureTag(id: Long)
+  fun retryAfterLocalNetworkPermission()
 }
 
 data class CallActionScreenState(
@@ -192,6 +214,9 @@ private fun FailureInfo(errorType: TagProcessingStep.FailureType) {
 private fun ColumnScope.Buttons(step: TagProcessingStep, scope: CallActionScreenScope) {
   step.asFailure?.let { failure ->
     Spacer(modifier = Modifier.weight(1f))
+    if (failure.type is TagProcessingStep.FailureType.LocalNetworkPermissionNeeded) {
+      LocalNetworkPermissionButtons(onRetry = scope::retryAfterLocalNetworkPermission)
+    }
     failure.type.primaryRes?.let {
       Button(
         text = stringResource(it),
@@ -214,6 +239,41 @@ private fun ColumnScope.Buttons(step: TagProcessingStep, scope: CallActionScreen
   }
 }
 
+@Composable
+private fun LocalNetworkPermissionButtons(onRetry: () -> Unit) {
+  val context = LocalContext.current
+  val checkPermission = LocalNetworkPermissionChecker.current
+  var permissionStatus by remember(context, checkPermission) { mutableStateOf(checkPermission(context)) }
+  LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+    permissionStatus = checkPermission(context)
+  }
+  val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+    permissionStatus = checkPermission(context)
+  }
+
+  if (permissionStatus != Status.Denied) {
+    Button(
+      text = stringResource(R.string.status_try_again),
+      onClick = onRetry,
+      modifier = Modifier.fillMaxWidth()
+    )
+  } else {
+    Button(
+      text = stringResource(R.string.status_allow_local_network),
+      onClick = { permissionLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK) },
+      modifier = Modifier.fillMaxWidth()
+    )
+    OutlinedButton(
+      text = stringResource(R.string.status_open_app_settings),
+      onClick = {
+        val settings = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri())
+        context.startActivity(settings)
+      },
+      modifier = Modifier.fillMaxWidth()
+    )
+  }
+}
+
 private fun handleEvent(event: CallActionViewEvent, navigator: Navigator) {
   when (event) {
     CallActionViewEvent.Close -> navigator.finish()
@@ -226,6 +286,7 @@ private val previewScope = object : CallActionScreenScope {
   override fun close() {}
   override fun addNewTag(uuid: String) {}
   override fun configureTag(id: Long) {}
+  override fun retryAfterLocalNetworkPermission() {}
 }
 
 private val tagData =
@@ -270,5 +331,31 @@ private fun Preview_Failure() {
         step = TagProcessingStep.Failure(TagProcessingStep.FailureType.ActionFailed)
       )
     )
+  }
+}
+
+@SuplaPreview
+@Composable
+private fun Preview_LocalNetworkPermissionDenied() {
+  PreviewLocalNetworkPermission(Status.Denied)
+}
+
+@SuplaPreview
+@Composable
+private fun Preview_LocalNetworkPermissionGranted() {
+  PreviewLocalNetworkPermission(Status.Granted)
+}
+
+@Composable
+private fun PreviewLocalNetworkPermission(permissionStatus: Status) {
+  SuplaTheme {
+    CompositionLocalProvider(LocalNetworkPermissionChecker provides { permissionStatus }) {
+      previewScope.View(
+        screenState = CallActionScreenState(
+          tagData = tagData,
+          step = TagProcessingStep.Failure(TagProcessingStep.FailureType.LocalNetworkPermissionNeeded("preview-tag"))
+        )
+      )
+    }
   }
 }

@@ -58,7 +58,11 @@ interface StatusViewScope {
 }
 
 @Composable
-fun StatusViewScope.View(viewState: StatusViewState) {
+fun StatusViewScope.View(
+  viewState: StatusViewState,
+  onRequestLocalNetworkPermission: () -> Unit,
+  onOpenAppSettings: () -> Unit
+) {
   when (viewState.viewType) {
     StatusViewState.ViewType.CONNECTING ->
       ConnectionStatusView(
@@ -70,6 +74,13 @@ fun StatusViewScope.View(viewState: StatusViewState) {
         viewState = viewState,
         onTryAgainClick = { onTryAgain() },
         onProfilesClick = { onCancelAndGoToProfilesClick() }
+      )
+    StatusViewState.ViewType.LOCAL_NETWORK_PERMISSION_NEEDED ->
+      PermissionRequestView(
+        viewState = viewState,
+        onAskPermission = onRequestLocalNetworkPermission,
+        onProfilesClick = { onCancelAndGoToProfilesClick() },
+        onOpenAppSettings = onOpenAppSettings
       )
   }
 }
@@ -149,6 +160,50 @@ fun ErrorStatusView(
   }
 }
 
+@Composable
+fun PermissionRequestView(
+  viewState: StatusViewState,
+  onAskPermission: () -> Unit = {},
+  onProfilesClick: () -> Unit = {},
+  onOpenAppSettings: () -> Unit = {}
+) {
+  Box(
+    modifier = Modifier
+      .fillMaxSize()
+      .background(color = MaterialTheme.colorScheme.background)
+  ) {
+    Column(
+      modifier = Modifier
+        .align(Alignment.Center)
+        .padding(all = Distance.default),
+      verticalArrangement = Arrangement.spacedBy(Distance.default),
+      horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+      Image(
+        painter = painterResource(id = R.drawable.ic_status_error),
+        contentDescription = null
+      )
+      viewState.errorDescription?.let { BodyMedium(it) }
+      Button(
+        text = stringResource(id = R.string.status_allow_local_network),
+        onClick = onAskPermission
+      )
+      BlueTextButton(
+        text = stringResource(id = R.string.status_open_app_settings),
+        onClick = onOpenAppSettings
+      )
+    }
+
+    OutlinedButton(
+      text = stringResource(id = R.string.profile_plural),
+      onClick = onProfilesClick,
+      modifier = Modifier
+        .align(Alignment.BottomCenter)
+        .padding(all = Distance.default)
+    )
+  }
+}
+
 @Preview
 @Composable
 private fun Preview() {
@@ -164,6 +219,18 @@ private fun PreviewError() {
     ErrorStatusView(
       StatusViewState(
         errorDescription = localizedString(R.string.err_hostnotfound)
+      )
+    )
+  }
+}
+
+@Preview
+@Composable
+private fun PreviewPermission() {
+  SuplaTheme {
+    PermissionRequestView(
+      StatusViewState(
+        errorDescription = localizedString(R.string.status_local_network_permission_needed)
       )
     )
   }

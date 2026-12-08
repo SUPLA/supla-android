@@ -23,6 +23,7 @@ import android.os.NetworkOnMainThreadException
 import androidx.annotation.WorkerThread
 import androidx.room.rxjava3.EmptyResultSetException
 import org.supla.android.core.infrastructure.NativeLoader
+import org.supla.android.core.networking.suplaclient.LocalNetworkPermission
 import org.supla.android.data.source.local.entity.ProfileEntity
 import org.supla.android.lib.SuplaConst.SUPLA_RESULTCODE_ACCESSID_DISABLED
 import org.supla.android.lib.SuplaConst.SUPLA_RESULTCODE_ACCESSID_INACTIVE
@@ -34,10 +35,10 @@ import org.supla.android.lib.SuplaConst.SUPLA_RESULTCODE_CLIENT_NOT_EXISTS
 import org.supla.android.lib.SuplaConst.SUPLA_RESULTCODE_SUBJECT_NOT_FOUND
 import org.supla.android.lib.SuplaConst.SUPLA_RESULT_CANT_CONNECT_TO_HOST
 import org.supla.android.lib.SuplaConst.SUPLA_RESULT_HOST_NOT_FOUND
+import org.supla.android.lib.SuplaConst.SUPLA_RESULT_LOCAL_NETWORK_PERMISSION_REQUIRED
 import org.supla.android.lib.SuplaConst.SUPLA_RESULT_RESPONSE_TIMEOUT
 import org.supla.android.lib.actions.ActionParameters
 import org.supla.android.lib.dto.AuthDataDto
-import org.supla.android.lib.singlecall.NoSuchProfileException
 
 /**
  * Class designed to making request, without the need to change active profile.
@@ -74,17 +75,23 @@ class SingleCall(
     connectionTimeoutMs: Int
   )
 
-  @Throws(NoSuchProfileException::class)
+  @Throws(NoSuchProfileException::class, ResultException::class)
   private fun getAuthData(): AuthDataDto {
     if (Thread.currentThread().equals(Looper.getMainLooper().thread)) {
       throw NetworkOnMainThreadException()
     }
 
-    return try {
+    val authData = try {
       authDataProvider()
     } catch (_: EmptyResultSetException) {
       throw NoSuchProfileException(profileId)
     }
+    val host = if (authData.emailAuth) authData.serverForEmail else authData.serverForAccessId
+    if (LocalNetworkPermission.isNeededForMdns(context, host)) {
+      throw ResultException(SUPLA_RESULT_LOCAL_NETWORK_PERMISSION_REQUIRED)
+    }
+
+    return authData
   }
 
   @WorkerThread
@@ -119,6 +126,7 @@ class SingleCall(
     data object NoSuchProfile : Result
     data object UnknownError : Result
     data object Inactive : Result
+    data object LocalNetworkPermissionNeeded : Result
 
     data class CommandError(val code: Int) : Result
     data class ConnectionError(val code: Int) : Result
@@ -136,6 +144,7 @@ class SingleCall(
 
 val ResultException.toResult: SingleCall.Result
   get() = when (result) {
+    SUPLA_RESULT_LOCAL_NETWORK_PERMISSION_REQUIRED -> SingleCall.Result.LocalNetworkPermissionNeeded
     SUPLA_RESULT_HOST_NOT_FOUND,
     SUPLA_RESULT_CANT_CONNECT_TO_HOST,
     SUPLA_RESULT_RESPONSE_TIMEOUT -> SingleCall.Result.ConnectionError(result)

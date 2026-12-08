@@ -18,6 +18,7 @@ package org.supla.android.widget.extended
  */
 
 import android.content.Context
+import android.widget.Toast
 import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
@@ -37,6 +38,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.supla.android.R
 import org.supla.android.data.source.local.dao.WidgetConfigurationDao
 import org.supla.android.tools.VibrationHelper
 import org.supla.android.usecases.icon.GetChannelIconUseCase
@@ -63,7 +65,8 @@ class ExtendedValueWidgetWorker @AssistedInject constructor(
 
   override suspend fun doWork(): Result {
     Timber.d("Extended value widget worker started (glance id: `$glanceId`)")
-    if (inputData.getBoolean(SHOULD_VIBRATE, false)) {
+    val isManualUpdate = inputData.getBoolean(SHOULD_VIBRATE, false)
+    if (isManualUpdate) {
       vibrationHelper.widgetVibrate()
     }
 
@@ -77,6 +80,11 @@ class ExtendedValueWidgetWorker @AssistedInject constructor(
 
         configuration?.let {
           val value = withContext(Dispatchers.IO) { extendedValueWidgetProvider.provide(configuration) }
+          if (value == WidgetValue.UnknownMissingPermission && isManualUpdate) {
+            withContext(Dispatchers.Main) {
+              Toast.makeText(context, R.string.local_network_permission_settings_message, Toast.LENGTH_LONG).show()
+            }
+          }
 
           Timber.d("Extended value widget worker setting configuration `$configuration`")
           val state = ExtendedValueWidgetState(

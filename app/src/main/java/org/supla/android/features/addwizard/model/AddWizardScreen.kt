@@ -27,6 +27,12 @@ sealed class AddWizardScreen {
   data object Configuration : AddWizardScreen()
   data object Success : AddWizardScreen()
 
+  data class PermissionRequired(
+    val locationMissing: Boolean,
+    val localNetworkMissing: Boolean,
+    val canRequestAgain: Boolean
+  ) : AddWizardScreen()
+
   data class Message(
     val messages: List<LocalizedString>,
     val showRepeat: Boolean

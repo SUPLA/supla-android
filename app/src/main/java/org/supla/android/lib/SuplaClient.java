@@ -40,6 +40,7 @@ import org.json.JSONObject;
 import org.json.JSONTokener;
 import org.supla.android.BuildConfig;
 import org.supla.android.SuplaApp;
+import org.supla.android.core.networking.suplaclient.LocalNetworkPermission;
 import org.supla.android.core.networking.suplaclient.SuplaClientApi;
 import org.supla.android.core.networking.suplaclient.SuplaClientDependencies;
 import org.supla.android.core.networking.suplaclient.SuplaClientEvent;
@@ -929,6 +930,11 @@ public class SuplaClient extends Thread implements SuplaClientApi {
   }
 
   private void onConnError(SuplaConnError connError) {
+    if (connError.Code == SuplaConst.SUPLA_RESULT_LOCAL_NETWORK_PERMISSION_REQUIRED) {
+      cancel(Reason.LocalNetworkPermissionNeeded.INSTANCE);
+      return;
+    }
+
     Timber.d(connError.codeToString(_context));
 
     if (connError.Code == SuplaConst.SUPLA_RESULT_HOST_NOT_FOUND) {
@@ -1477,6 +1483,10 @@ public class SuplaClient extends Thread implements SuplaClientApi {
                 preferences.getProfileCredentialsBlocking(profile.getId());
 
             cfg.Host = profile.getServerForCurrentAuthMethod();
+            if (LocalNetworkPermission.isNeededForMdns(_context, cfg.Host)) {
+              cancel(Reason.LocalNetworkPermissionNeeded.INSTANCE);
+              break;
+            }
             cfg.clientGUID = profileData.getGuid();
             cfg.AuthKey = profileData.getAuthKey();
             cfg.Name = Build.MANUFACTURER + " " + Build.MODEL;

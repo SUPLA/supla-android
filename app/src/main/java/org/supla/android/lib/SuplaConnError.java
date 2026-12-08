@@ -19,6 +19,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 
 import android.content.Context;
+import androidx.annotation.NonNull;
 import org.supla.android.R;
 
 public class SuplaConnError {
@@ -49,5 +50,11 @@ public class SuplaConnError {
         };
 
     return resId != 0 ? context.getResources().getString(resId) : Integer.valueOf(Code).toString();
+  }
+
+  @NonNull
+  @Override
+  public String toString() {
+    return "SuplaConnError{" + "Code=" + Code + '}';
   }
 }

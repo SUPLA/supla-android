@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.supla.android.R
+import org.supla.android.core.networking.suplaclient.LocalNetworkPermission.Status
 import org.supla.android.core.ui.theme.Distance
 import org.supla.android.core.ui.theme.SuplaTheme
 import org.supla.android.ui.views.settings.SettingChannelHeightItem
@@ -209,6 +210,17 @@ fun SettingsViewScope.View(state: SettingsViewState) {
           onClick = ::onPermissionClicked
         )
       }
+      if (state.localNetworkPermission != Status.NotRequired) {
+        item {
+          val allowed = state.localNetworkPermission == Status.Granted
+          SettingNavigationItem(
+            label = stringResource(R.string.settings_local_network),
+            value = stringResource(if (allowed) R.string.notifications_active else R.string.notifications_inactive),
+            valueColor = if (allowed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+            onClick = ::onPermissionClicked
+          )
+        }
+      }
     }
   }
 }
@@ -217,7 +229,7 @@ fun SettingsViewScope.View(state: SettingsViewState) {
 @org.supla.android.tools.SuplaPreview
 private fun SettingsPreview() {
   SuplaTheme {
-    previewScope.View(SettingsViewState(androidAutoSupported = true))
+    previewScope.View(SettingsViewState(androidAutoSupported = true, localNetworkPermission = Status.Denied))
   }
 }
 

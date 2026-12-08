@@ -23,6 +23,7 @@ import org.supla.android.features.nfc.call.screens.callaction.TagProcessingStep.
 import org.supla.android.features.nfc.call.screens.callaction.TagProcessingStep.FailureType.ChannelNotFound
 import org.supla.android.features.nfc.call.screens.callaction.TagProcessingStep.FailureType.ChannelOffline
 import org.supla.android.features.nfc.call.screens.callaction.TagProcessingStep.FailureType.IllegalIntent
+import org.supla.android.features.nfc.call.screens.callaction.TagProcessingStep.FailureType.LocalNetworkPermissionNeeded
 import org.supla.android.features.nfc.call.screens.callaction.TagProcessingStep.FailureType.SceneInactive
 import org.supla.android.features.nfc.call.screens.callaction.TagProcessingStep.FailureType.TagNotConfigured
 import org.supla.android.features.nfc.call.screens.callaction.TagProcessingStep.FailureType.TagNotFound
@@ -46,6 +47,7 @@ sealed class TagProcessingStep {
     data class ChannelNotFound(val id: Long) : FailureType
     data object ChannelOffline : FailureType
     data object SceneInactive : FailureType
+    data class LocalNetworkPermissionNeeded(val tagUuid: String) : FailureType
   }
 }
 
@@ -56,7 +58,7 @@ val TagProcessingStep.FailureType.titleRes: Int
     UnknownUrl -> R.string.call_nfc_action_failure_unknown_url_title
     is TagNotFound -> R.string.call_nfc_action_failure_not_found_title
     is TagNotConfigured -> R.string.call_nfc_action_not_configured_title
-    ActionFailed, SceneInactive -> R.string.call_nfc_action_call_failed_title
+    ActionFailed, SceneInactive, is LocalNetworkPermissionNeeded -> R.string.call_nfc_action_call_failed_title
     is ChannelNotFound -> R.string.call_nfc_action_channel_not_found_title
     ChannelOffline -> R.string.call_nfc_action_channel_offline_title
   }
@@ -72,6 +74,7 @@ val TagProcessingStep.FailureType.messageRes: Int
     is ChannelNotFound -> R.string.call_nfc_action_channel_not_found_message
     ChannelOffline -> R.string.call_nfc_action_channel_offline_message
     SceneInactive -> R.string.scene_inactive
+    is LocalNetworkPermissionNeeded -> R.string.status_local_network_permission_needed
   }
 
 val TagProcessingStep.FailureType.primaryRes: Int?
@@ -81,6 +84,7 @@ val TagProcessingStep.FailureType.primaryRes: Int?
     UnknownUrl,
     ActionFailed,
     ChannelOffline,
+    is LocalNetworkPermissionNeeded,
     SceneInactive -> null
     is TagNotFound -> R.string.nfc_add_tag
     is TagNotConfigured -> R.string.nfc_assign_action
@@ -96,6 +100,7 @@ val TagProcessingStep.FailureType.secondaryRes: Int
     ActionFailed,
     is ChannelNotFound,
     ChannelOffline,
+    is LocalNetworkPermissionNeeded,
     SceneInactive -> R.string.exit
     is TagNotFound -> R.string.cancel
   }

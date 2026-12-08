@@ -54,5 +54,8 @@ sealed interface WidgetValue {
   data object Unknown : WidgetValue
 
   @Serializable
+  data object UnknownMissingPermission : WidgetValue
+
+  @Serializable
   data object Offline : WidgetValue
 }

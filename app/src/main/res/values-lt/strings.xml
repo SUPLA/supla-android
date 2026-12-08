@@ -447,6 +447,7 @@
   <string name="settings_notifications">Pranešimai</string>
   <string name="settings_localization">Vieta (tiksli)</string>
   <string name="settings_permissions">Įgaliojimai</string>
+  <string name="settings_local_network">Vietinis tinklas</string>
   <string name="settings_appearance">Išvaizda</string>
   <string name="settings_channel_list">Kanalų sąrašas</string>
   <string name="settings_security">Sauga</string>
@@ -588,6 +589,10 @@
   <string name="shading_system_extension">Išskleidimas:</string>
   <string name="status_initializing">Paleidimas…</string>
   <string name="status_try_again">Pabandykite dar kartą</string>
+  <string name="status_local_network_permission_needed">Leiskite pasiekti vietinį tinklą, kad galėtumėte prisijungti prie šio SUPLA serverio.</string>
+  <string name="status_allow_local_network">Leisti pasiekti vietinį tinklą</string>
+  <string name="status_open_app_settings">Atidaryti programos nustatymus</string>
+  <string name="local_network_permission_settings_message">Trūksta leidimo. Patikrinkite savo profilį programėlėje SUPLA!</string>
   <string name="lock_screen_hello">Sveiki atvykę vėl!</string>
   <string name="lock_screen_enter_pin">Įveskite PIN</string>
   <string name="pin_setup_header">Nustatykite savo PIN kodą</string>
@@ -662,6 +667,8 @@
   <string name="add_wizard_network_manual_connect">Prijungiau prie tinklo rankiniu būdu, tęskite.</string>
   <string name="add_wizard_add_more">Pridėti daugiau</string>
   <string name="add_wizard_repeat">Bandykite dar kartą</string>
+  <string name="add_wizard_location_permission_needed">Leiskite pasiekti tikslią buvimo vietą, kad SUPLA konfigūruojant galėtų atpažinti „Wi-Fi“ tinklus.</string>
+  <string name="add_wizard_local_network_permission_needed">Leiskite pasiekti vietinį tinklą, kad SUPLA konfigūruojant galėtų prisijungti prie įrenginio.</string>
   <string name="add_wizard_password_clarification">Naujų įrenginių registracija Debesyje yra išjungta. Įjunkite ją rankiniu būdu arba pateikite savo paskyros slaptažodį, kad vedlys automatiškai ją įjungtų naujų įrenginių registracijos metu.</string>
   <string name="add_wizard_password_rules">Slaptažodis turi būti bent 8 simbolių ilgio ir jame turi būti bent viena didžioji, viena mažoji raidė ir vienas skaičius.</string>
   <string name="add_wizard_password_set_title">Nustatyti įrenginio slaptažodį</string>
