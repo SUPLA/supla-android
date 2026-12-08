@@ -17,13 +17,14 @@ package org.supla.android.data.model.settings
  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
 
+import com.google.gson.annotations.SerializedName
 import org.supla.android.lib.SuplaConst
 import kotlin.random.Random
 
 data class ProfileCredentials(
-  val accessIdPassword: String,
-  val guid: ByteArray,
-  val authKey: ByteArray
+  @SerializedName("accessIdPassword") val accessIdPassword: String,
+  @SerializedName("guid") val guid: ByteArray,
+  @SerializedName("authKey") val authKey: ByteArray
 ) {
 
   override fun equals(other: Any?): Boolean {

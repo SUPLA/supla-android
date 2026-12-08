@@ -22,5 +22,5 @@ import java.util.Date
 
 data class TemperatureMeasurement(
   @SerializedName("date_timestamp") override val date: Date,
-  val temperature: Float
+  @SerializedName("temperature") val temperature: Float
 ) : Measurement

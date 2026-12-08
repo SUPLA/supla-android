@@ -22,7 +22,7 @@ import java.util.Date
 
 data class ThermostatMeasurement(
   @SerializedName("date_timestamp") override val date: Date,
-  val on: Boolean,
+  @SerializedName("on") val on: Boolean,
   @SerializedName("measured_temperature") val measuredTemperature: Float,
   @SerializedName("preset_temperature") val presetTemperature: Float
 ) : Measurement
