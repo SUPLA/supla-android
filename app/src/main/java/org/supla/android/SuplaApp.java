@@ -41,15 +41,12 @@ import com.github.mikephil.charting.utils.Utils;
 import dagger.hilt.android.HiltAndroidApp;
 import javax.inject.Inject;
 import org.supla.android.core.SuplaAppApi;
-import org.supla.android.core.infrastructure.storage.DebugFileLoggingTree;
 import org.supla.android.core.infrastructure.storage.ReleaseLoggingTree;
 import org.supla.android.core.networking.suplaclient.SuplaClientBuilder;
 import org.supla.android.core.networking.suplaclient.SuplaClientNetworkCallback;
 import org.supla.android.core.networking.suplaclient.workers.InitializationWorker;
-import org.supla.android.core.notifications.NotificationsHelper;
 import org.supla.android.core.observers.AppLifecycleObserver;
 import org.supla.android.core.storage.ApplicationPreferences;
-import org.supla.android.core.storage.EncryptedPreferences;
 import org.supla.android.data.ValuesFormatter;
 import org.supla.android.db.room.app.AppDatabase;
 import org.supla.android.lib.AndroidSuplaClientMessageHandler;
@@ -70,7 +67,6 @@ public class SuplaApp extends Application
   private static SuplaApp _SuplaApp = null;
 
   @Inject ValuesFormatter valuesFormatter;
-  @Inject NotificationsHelper notificationsHelper;
   @Inject AppLifecycleObserver appLifecycleObserver;
   @Inject SuplaClientBuilder suplaClientBuilder;
   @Inject HiltWorkerFactory workerFactory;
@@ -78,8 +74,6 @@ public class SuplaApp extends Application
   @Inject UiModeManager modeManager;
   @Inject SuplaClientNetworkCallback suplaClientNetworkCallback;
   @Inject ApplicationPreferences applicationPreferences;
-  @Inject EncryptedPreferences encryptedPreferences;
-  @Inject DebugFileLoggingTree debugFileLoggingTree;
 
   public SuplaApp() {
     AndroidSuplaClientMessageHandler.Companion.getGlobalInstance().register(this);
@@ -97,7 +91,6 @@ public class SuplaApp extends Application
     setupNetworkCallback();
     SuplaApp._SuplaApp = this;
 
-    notificationsHelper.registerForToken();
     ProcessLifecycleOwner.get().getLifecycle().addObserver(appLifecycleObserver);
 
     AppCompatDelegate.setCompatVectorFromResourcesEnabled(true);
@@ -165,9 +158,6 @@ public class SuplaApp extends Application
       Timber.plant(new DebugTree());
     } else {
       Timber.plant(new ReleaseLoggingTree());
-    }
-    if (encryptedPreferences.getDevLogActive()) {
-      Timber.plant(debugFileLoggingTree);
     }
   }
 

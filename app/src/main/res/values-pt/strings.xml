@@ -600,6 +600,7 @@
   <string name="shading_system_extension">Desdobramento:</string>
   <string name="status_initializing">A iniciar…</string>
   <string name="status_try_again">Tente novamente</string>
+  <string name="status_lock_settings_unavailable">Não foi possível ler os dados necessários para iniciar a aplicação. Se o problema voltar a ocorrer, reinicie o telemóvel.</string>
   <string name="status_local_network_permission_needed">Permita o acesso à rede local para se conectar a este servidor SUPLA.</string>
   <string name="status_allow_local_network">Permitir acesso à rede local</string>
   <string name="status_open_app_settings">Abrir configurações do aplicativo</string>

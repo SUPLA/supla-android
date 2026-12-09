@@ -599,6 +599,7 @@
   <string name="shading_system_extension">Desenrollado:</string>
   <string name="status_initializing">Encendiendo…</string>
   <string name="status_try_again">Inténtalo de nuevo</string>
+  <string name="status_lock_settings_unavailable">No se pudieron leer los datos necesarios para iniciar la aplicación. Si el problema vuelve a ocurrir, reinicia el teléfono.</string>
   <string name="status_local_network_permission_needed">Permite el acceso a la red local para conectarte a este servidor de SUPLA.</string>
   <string name="status_allow_local_network">Permitir el acceso a la red local</string>
   <string name="status_open_app_settings">Abrir los ajustes de la aplicación</string>

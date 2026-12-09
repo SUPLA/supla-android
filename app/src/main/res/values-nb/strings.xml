@@ -611,6 +611,7 @@
   <string name="shading_system_extension">Utvidelse:</string>
   <string name="status_initializing">Idriftsettelse…</string>
   <string name="status_try_again">Prøv igjen</string>
+  <string name="status_lock_settings_unavailable">Kunne ikke lese dataene som trengs for å starte appen. Hvis problemet oppstår igjen, start telefonen på nytt.</string>
   <string name="status_local_network_permission_needed">Tillat tilgang til det lokale nettverket for å koble til denne SUPLA-serveren.</string>
   <string name="status_allow_local_network">Tillat tilgang til det lokale nettverket</string>
   <string name="status_open_app_settings">Åpne appinnstillinger</string>

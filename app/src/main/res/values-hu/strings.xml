@@ -611,6 +611,7 @@
   <string name="shading_system_extension">Hosszabbítás:</string>
   <string name="status_initializing">Indítás…</string>
   <string name="status_try_again">Próbálja újra</string>
+  <string name="status_lock_settings_unavailable">Nem sikerült beolvasni az alkalmazás indításához szükséges adatokat. Ha a probléma ismét jelentkezik, indítsa újra a telefont.</string>
   <string name="status_local_network_permission_needed">A SUPLA-szerverhez való csatlakozáshoz engedélyezze a helyi hálózat elérését.</string>
   <string name="status_allow_local_network">Helyi hálózat elérésének engedélyezése</string>
   <string name="status_open_app_settings">Alkalmazásbeállítások megnyitása</string>

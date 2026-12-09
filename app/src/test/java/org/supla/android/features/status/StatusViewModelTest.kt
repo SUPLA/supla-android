@@ -17,6 +17,8 @@ package org.supla.android.features.status
  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
 
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequest
 import io.mockk.MockKAnnotations
 import io.mockk.confirmVerified
 import io.mockk.every
@@ -36,12 +38,14 @@ import org.junit.Test
 import org.supla.android.R
 import org.supla.android.core.BaseViewModelTest
 import org.supla.android.core.MainDispatcherRule
+import org.supla.android.core.infrastructure.WorkManagerProxy
 import org.supla.android.core.networking.suplaclient.LocalNetworkPermission
 import org.supla.android.core.networking.suplaclient.SuplaClientApi
 import org.supla.android.core.networking.suplaclient.SuplaClientEvent
 import org.supla.android.core.networking.suplaclient.SuplaClientProvider
 import org.supla.android.core.networking.suplaclient.SuplaClientState
 import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
+import org.supla.android.core.networking.suplaclient.workers.InitializationWorker
 import org.supla.android.core.permissions.PermissionsHelper
 import org.supla.android.data.source.ProfileRepository
 import org.supla.android.data.source.local.entity.ProfileEntity
@@ -70,6 +74,9 @@ class StatusViewModelTest : BaseViewModelTest<StatusViewState, StatusViewEvent, 
 
   @MockK
   private lateinit var permissionsHelper: PermissionsHelper
+
+  @MockK
+  private lateinit var workManagerProxy: WorkManagerProxy
 
   @MockK
   private lateinit var suplaClientProvider: SuplaClientProvider
@@ -172,7 +179,7 @@ class StatusViewModelTest : BaseViewModelTest<StatusViewState, StatusViewEvent, 
     // given
     val state = StatusViewState(viewType = StatusViewState.ViewType.ERROR)
     viewModel.setState(state)
-    every { suplaClientStateHolder.state() } returns Observable.just(SuplaClientState.Initialization)
+    every { suplaClientStateHolder.state() } returns Observable.just(SuplaClientState.Initialization())
 
     // when
     viewModel.onStart()
@@ -240,14 +247,48 @@ class StatusViewModelTest : BaseViewModelTest<StatusViewState, StatusViewEvent, 
   @Test
   fun `should try again`() {
     // given
+    every { suplaClientStateHolder.stateOrNull() } returns SuplaClientState.Finished()
     every { suplaClientStateHolder.handleEvent(SuplaClientEvent.Initialized) } answers {}
 
     // when
     viewModel.onTryAgain()
 
     // then
-    verify { suplaClientStateHolder.handleEvent(SuplaClientEvent.Initialized) }
+    verify {
+      suplaClientStateHolder.stateOrNull()
+      suplaClientStateHolder.handleEvent(SuplaClientEvent.Initialized)
+    }
     confirmVerified(suplaClientStateHolder)
+  }
+
+  @Test
+  fun `should retry initialization instead of reconnecting when lock settings are unavailable`() {
+    val failure = SuplaClientState.InitializationFailed(started = true)
+    val workRequest: OneTimeWorkRequest = mockk()
+    every { suplaClientStateHolder.state() } returns Observable.just(failure)
+    every { suplaClientStateHolder.stateOrNull() } returnsMany listOf(failure, SuplaClientState.Initialization(started = true))
+    every { suplaClientStateHolder.retryInitialization() } returns true
+    every { workManagerProxy.enqueueUniqueWork(InitializationWorker.NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, workRequest) } answers {}
+
+    mockkObject(InitializationWorker) {
+      every { InitializationWorker.build() } returns workRequest
+      viewModel.onStart()
+      viewModel.onTryAgain()
+      viewModel.onTryAgain()
+    }
+
+    assertThat(states).containsExactly(
+      StatusViewState(
+        viewType = StatusViewState.ViewType.INITIALIZATION_ERROR,
+        errorDescription = localizedString(R.string.status_lock_settings_unavailable)
+      )
+    )
+    assertThat(events).isEmpty()
+    verify(exactly = 1) {
+      suplaClientStateHolder.retryInitialization()
+      workManagerProxy.enqueueUniqueWork(InitializationWorker.NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, workRequest)
+    }
+    verify(exactly = 0) { suplaClientStateHolder.handleEvent(any()) }
   }
 
   @Test

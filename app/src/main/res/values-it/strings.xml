@@ -599,6 +599,7 @@
   <string name="shading_system_extension">Srotolamento:</string>
   <string name="status_initializing">Avviamento…</string>
   <string name="status_try_again">Riprova</string>
+  <string name="status_lock_settings_unavailable">Impossibile leggere i dati necessari per avviare l’app. Se il problema si ripresenta, riavvia il telefono.</string>
   <string name="status_local_network_permission_needed">Consenti l’accesso alla rete locale per connetterti a questo server SUPLA.</string>
   <string name="status_allow_local_network">Consenti l’accesso alla rete locale</string>
   <string name="status_open_app_settings">Apri le impostazioni dell’app</string>

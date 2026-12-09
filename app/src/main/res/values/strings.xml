@@ -634,6 +634,7 @@
   <string name="shading_system_extension">Extension:</string>
   <string name="status_initializing">Starting…</string>
   <string name="status_try_again">Try again</string>
+  <string name="status_lock_settings_unavailable">The app couldn’t read the data it needs to start. If the problem happens again, restart your phone.</string>
   <string name="status_local_network_permission_needed">Allow local network access to connect to this SUPLA server.</string>
   <string name="status_allow_local_network">Allow local network access</string>
   <string name="status_open_app_settings">Open app settings</string>

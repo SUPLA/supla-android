@@ -25,6 +25,7 @@ sealed interface SuplaClientEvent {
   data object Lock : SuplaClientEvent
   data object Unlock : SuplaClientEvent
   data object OnStart : SuplaClientEvent
+  data object OnStop : SuplaClientEvent
   data object NetworkConnected : SuplaClientEvent
   data object AddWizardFinished : SuplaClientEvent
 

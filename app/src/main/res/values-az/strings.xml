@@ -607,6 +607,7 @@
   <string name="shading_system_extension">Uzantı:</string>
   <string name="status_initializing">Başlanır…</string>
   <string name="status_try_again">Yenidən cəhd et</string>
+  <string name="status_lock_settings_unavailable">Tətbiqi işə salmaq üçün lazım olan məlumatları oxumaq mümkün olmadı. Problem təkrarlanarsa, telefonunuzu yenidən başladın.</string>
   <string name="status_local_network_permission_needed">Bu SUPLA serverinə qoşulmaq üçün yerli şəbəkəyə girişə icazə verin.</string>
   <string name="status_allow_local_network">Yerli şəbəkəyə girişə icazə ver</string>
   <string name="status_open_app_settings">Tətbiq ayarlarını aç</string>

@@ -563,6 +563,7 @@
   <string name="shading_system_extension">Entrollung:</string>
   <string name="status_initializing">Starten…</string>
   <string name="status_try_again">Erneut versuchen</string>
+  <string name="status_lock_settings_unavailable">Die zum Starten der App benötigten Daten konnten nicht gelesen werden. Wenn das Problem erneut auftritt, starte dein Telefon neu.</string>
   <string name="status_local_network_permission_needed">Erlaube den Zugriff auf das lokale Netzwerk, um eine Verbindung zu diesem SUPLA-Server herzustellen.</string>
   <string name="status_allow_local_network">Zugriff auf das lokale Netzwerk erlauben</string>
   <string name="status_open_app_settings">App-Einstellungen öffnen</string>

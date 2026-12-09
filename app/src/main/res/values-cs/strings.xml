@@ -591,6 +591,7 @@
   <string name="shading_system_extension">Rozvinutí:</string>
   <string name="status_initializing">Uvedení do provozu…</string>
   <string name="status_try_again">Zkuste to znovu</string>
+  <string name="status_lock_settings_unavailable">Nepodařilo se načíst data potřebná ke spuštění aplikace. Pokud se problém opakuje, restartujte telefon.</string>
   <string name="status_local_network_permission_needed">Povolte přístup k místní síti, abyste se mohli připojit k tomuto serveru SUPLA.</string>
   <string name="status_allow_local_network">Povolit přístup k místní síti</string>
   <string name="status_open_app_settings">Otevřít nastavení aplikace</string>

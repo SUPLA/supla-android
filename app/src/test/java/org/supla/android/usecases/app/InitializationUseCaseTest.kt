@@ -34,13 +34,17 @@ import org.junit.Test
 import org.supla.android.core.infrastructure.BuildConfigProxy
 import org.supla.android.core.infrastructure.DateProvider
 import org.supla.android.core.infrastructure.ThreadHandler
+import org.supla.android.core.infrastructure.storage.DebugFileLoggingTree
 import org.supla.android.core.networking.suplaclient.SuplaClientEvent
+import org.supla.android.core.networking.suplaclient.SuplaClientState
 import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
+import org.supla.android.core.notifications.NotificationsHelper
 import org.supla.android.core.storage.EncryptedPreferences
 import org.supla.android.data.source.ProfileRepository
 import org.supla.android.db.room.app.AppDatabase
 import org.supla.android.db.room.measurements.MeasurementsDatabase
 import org.supla.android.usecases.icon.LoadUserIconsIntoCacheUseCase
+import java.security.InvalidKeyException
 
 class InitializationUseCaseTest {
 
@@ -71,12 +75,50 @@ class InitializationUseCaseTest {
   @MockK
   private lateinit var threadHandler: ThreadHandler
 
+  @MockK
+  private lateinit var debugFileLoggingTree: DebugFileLoggingTree
+
+  @MockK(relaxUnitFun = true)
+  private lateinit var notificationsHelper: NotificationsHelper
+
   @InjectMockKs
   private lateinit var useCase: InitializationUseCase
 
   @Before
   fun setUp() {
     MockKAnnotations.init(this)
+    every { encryptedPreferences.devLogActive } returns false
+  }
+
+  @Test
+  fun `should stop startup when PIN settings cannot be read and lock after a successful retry`() {
+    val context: Context = mockk()
+    val failure = SuplaClientEvent.Error(SuplaClientState.Reason.LockSettingsUnavailable)
+    every { dateProvider.currentTimestamp() } returns 0
+    every { appDatabase.openHelper } returns mockk { every { readableDatabase } returns mockk() }
+    every { measurementsDatabase.openHelper } returns mockk { every { readableDatabase } returns mockk() }
+    every { profileRepository.findActiveProfile() } returns Single.just(mockk { every { active } returns true })
+    every { encryptedPreferences.lockScreenSettings } throws InvalidKeyException("Keystore operation failed")
+    every { stateHolder.handleEvent(failure) } answers {}
+
+    useCase(context)
+
+    verify(exactly = 1) { stateHolder.handleEvent(failure) }
+    verify(exactly = 0) { notificationsHelper.registerForToken() }
+    confirmVerified(stateHolder, notificationsHelper)
+
+    every { encryptedPreferences.lockScreenSettings } returns mockk { every { pinForAppRequired } returns true }
+    every { threadHandler.sleep(any()) } answers {}
+    every { loadUserIconsIntoCacheUseCase() } returns Completable.complete()
+    every { stateHolder.handleEvent(SuplaClientEvent.Lock) } answers {}
+
+    useCase(context)
+
+    verify(exactly = 1) {
+      stateHolder.handleEvent(SuplaClientEvent.Lock)
+      notificationsHelper.registerForToken()
+    }
+    confirmVerified(stateHolder, notificationsHelper)
   }
 
   @Test

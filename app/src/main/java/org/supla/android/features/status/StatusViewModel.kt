@@ -18,16 +18,19 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 
 import androidx.lifecycle.viewModelScope
+import androidx.work.ExistingWorkPolicy
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.reactivex.rxjava3.disposables.Disposable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.supla.android.R
+import org.supla.android.core.infrastructure.WorkManagerProxy
 import org.supla.android.core.networking.suplaclient.LocalNetworkPermission
 import org.supla.android.core.networking.suplaclient.SuplaClientEvent
 import org.supla.android.core.networking.suplaclient.SuplaClientProvider
 import org.supla.android.core.networking.suplaclient.SuplaClientState
 import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
+import org.supla.android.core.networking.suplaclient.workers.InitializationWorker
 import org.supla.android.core.permissions.PermissionsHelper
 import org.supla.android.core.ui.BaseViewModel
 import org.supla.android.core.ui.ViewEvent
@@ -52,6 +55,7 @@ class StatusViewModel @Inject constructor(
   private val suplaClientStateHolder: SuplaClientStateHolder,
   private val disconnectUseCase: DisconnectUseCase,
   private val permissionsHelper: PermissionsHelper,
+  private val workManagerProxy: WorkManagerProxy,
   override val suplaClientProvider: SuplaClientProvider,
   override val profileRepository: ProfileRepository,
   override val loginUseCase: LoginUseCase,
@@ -74,11 +78,19 @@ class StatusViewModel @Inject constructor(
           when (state) {
             SuplaClientState.Connected -> sendEvent(StatusViewEvent.NavigateToMain)
             is SuplaClientState.Finished -> handleErrorState(state)
-            SuplaClientState.Initialization ->
+            is SuplaClientState.Initialization ->
               updateState {
                 it.copy(
                   viewType = StatusViewState.ViewType.CONNECTING,
-                  stateText = StatusViewStateText.INITIALIZING
+                  stateText = StatusViewStateText.INITIALIZING,
+                  errorDescription = null
+                )
+              }
+            is SuplaClientState.InitializationFailed ->
+              updateState {
+                it.copy(
+                  viewType = StatusViewState.ViewType.INITIALIZATION_ERROR,
+                  errorDescription = localizedString(R.string.status_lock_settings_unavailable)
                 )
               }
             is SuplaClientState.Connecting ->
@@ -123,7 +135,13 @@ class StatusViewModel @Inject constructor(
   }
 
   override fun onTryAgain() {
-    suplaClientStateHolder.handleEvent(SuplaClientEvent.Initialized)
+    when (suplaClientStateHolder.stateOrNull()) {
+      is SuplaClientState.InitializationFailed -> if (suplaClientStateHolder.retryInitialization()) {
+        workManagerProxy.enqueueUniqueWork(InitializationWorker.NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, InitializationWorker.build())
+      }
+      is SuplaClientState.Finished -> suplaClientStateHolder.handleEvent(SuplaClientEvent.Initialized)
+      else -> Unit
+    }
   }
 
   fun onLocalNetworkPermissionGranted() {
@@ -184,6 +202,7 @@ class StatusViewModel @Inject constructor(
       is SuplaClientState.Reason.RegisterError -> reason.error.codeToString(true)
       SuplaClientState.Reason.LocalNetworkPermissionNeeded -> localizedString(R.string.status_local_network_permission_needed)
       SuplaClientState.Reason.NoNetwork,
+      SuplaClientState.Reason.LockSettingsUnavailable,
       SuplaClientState.Reason.VersionError,
       SuplaClientState.Reason.AppInBackground,
       SuplaClientState.Reason.AddWizardStarted -> null
@@ -219,6 +238,6 @@ data class StatusViewState(
   override val authorizationDialogState: AuthorizationDialogState? = null
 ) : AuthorizationModelState() {
   enum class ViewType {
-    CONNECTING, ERROR, LOCAL_NETWORK_PERMISSION_NEEDED
+    CONNECTING, ERROR, INITIALIZATION_ERROR, LOCAL_NETWORK_PERMISSION_NEEDED
   }
 }

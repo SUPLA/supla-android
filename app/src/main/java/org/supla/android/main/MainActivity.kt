@@ -148,7 +148,8 @@ class MainActivity : AppCompatActivity(), NfcHost {
             when (it) {
               SuplaClientState.FirstProfileCreation -> navigator.navigateToNewProfile()
               is SuplaClientState.Connecting,
-              SuplaClientState.Initialization,
+              is SuplaClientState.Initialization,
+              is SuplaClientState.InitializationFailed,
               is SuplaClientState.Disconnecting,
               SuplaClientState.Locking,
               is SuplaClientState.Finished -> navigator.navigateToStatus()

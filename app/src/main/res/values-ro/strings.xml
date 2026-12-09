@@ -613,6 +613,7 @@
   <string name="shading_system_extension">Extindere:</string>
   <string name="status_initializing">Pornire…</string>
   <string name="status_try_again">Încearcă din nou</string>
+  <string name="status_lock_settings_unavailable">Nu s-au putut citi datele necesare pentru pornirea aplicației. Dacă problema se repetă, repornește telefonul.</string>
   <string name="status_local_network_permission_needed">Permite accesul la rețeaua locală pentru a te conecta la acest server SUPLA.</string>
   <string name="status_allow_local_network">Permite accesul la rețeaua locală</string>
   <string name="status_open_app_settings">Deschide setările aplicației</string>

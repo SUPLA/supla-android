@@ -30,6 +30,8 @@ import org.junit.Before
 import org.junit.Test
 import org.supla.android.core.SuplaAppApi
 import org.supla.android.core.SuplaAppProvider
+import org.supla.android.core.networking.suplaclient.SuplaClientApi
+import org.supla.android.core.networking.suplaclient.SuplaClientProvider
 
 class ReconnectUseCaseTest {
   @MockK
@@ -68,5 +70,20 @@ class ReconnectUseCaseTest {
       suplaAppApi.SuplaClientInitIfNeed(applicationContext)
     }
     confirmVerified(disconnectUseCase, suplaAppApi)
+  }
+
+  @Test
+  fun `should not initialize another client when waiting for the old client is interrupted`() {
+    val client: SuplaClientApi = mockk {
+      every { canceled() } returns true
+      every { join() } throws InterruptedException()
+    }
+    val clientProvider: SuplaClientProvider = mockk { every { provide() } returns client }
+    val reconnect = ReconnectUseCase(applicationContext, DisconnectUseCase(clientProvider), suplaAppProvider)
+
+    reconnect().test().assertError(InterruptedException::class.java)
+
+    verify(exactly = 1) { client.join() }
+    verify(exactly = 0) { suplaAppProvider.provide() }
   }
 }

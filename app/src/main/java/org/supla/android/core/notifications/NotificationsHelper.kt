@@ -99,12 +99,16 @@ class NotificationsHelper @Inject constructor(
     }
   }
 
-  fun updateToken(token: String = encryptedPreferences.fcmToken ?: "") {
-    Timber.i("Updating FCM Token: $token")
-    encryptedPreferences.fcmToken = token
+  fun updateToken(token: String? = null) {
+    val currentToken = try {
+      (token ?: encryptedPreferences.fcmToken.orEmpty()).also { encryptedPreferences.fcmToken = it }
+    } catch (exception: Exception) {
+      Timber.w(exception, "Could not access the stored FCM token")
+      return
+    }
 
     val workRequest = if (areNotificationsEnabled(notificationManager)) {
-      UpdateTokenWorker.build(token)
+      UpdateTokenWorker.build(currentToken)
     } else {
       UpdateTokenWorker.build("")
     }
