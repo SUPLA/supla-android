@@ -607,6 +607,7 @@
   <string name="shading_system_extension">Επέκταση:</string>
   <string name="status_initializing">Θέση σε λειτουργία…</string>
   <string name="status_try_again">Δοκιμάστε ξανά</string>
+  <string name="status_lock_settings_unavailable">Δεν ήταν δυνατή η ανάγνωση των δεδομένων που απαιτούνται για την εκκίνηση της εφαρμογής. Αν το πρόβλημα παρουσιαστεί ξανά, επανεκκινήστε το τηλέφωνό σας.</string>
   <string name="status_local_network_permission_needed">Επιτρέψτε την πρόσβαση στο τοπικό δίκτυο για να συνδεθείτε σε αυτόν τον διακομιστή SUPLA.</string>
   <string name="status_allow_local_network">Να επιτρέπεται η πρόσβαση στο τοπικό δίκτυο</string>
   <string name="status_open_app_settings">Άνοιγμα ρυθμίσεων εφαρμογής</string>

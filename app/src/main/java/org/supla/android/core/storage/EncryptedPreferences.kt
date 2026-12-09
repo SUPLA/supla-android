@@ -20,7 +20,6 @@ package org.supla.android.core.storage
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
-import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.PreferencesFileSerializer
@@ -94,7 +93,6 @@ class EncryptedPreferences @Inject constructor(
         wrappedSerializer = PreferencesFileSerializer,
         associatedData = DATASTORE_FILE_NAME.encodeToByteArray()
       ),
-      corruptionHandler = ReplaceFileCorruptionHandler { PreferencesFileSerializer.defaultValue },
       migrations = listOf(LegacyEncryptedPreferencesMigration(context)),
       scope = ioScope,
       produceFile = { dataStoreFile }

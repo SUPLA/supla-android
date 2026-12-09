@@ -585,6 +585,7 @@
   <string name="shading_system_extension">Розширення:</string>
   <string name="status_initializing">Запуск…</string>
   <string name="status_try_again">Спробуйте ще раз</string>
+  <string name="status_lock_settings_unavailable">Не вдалося прочитати дані, потрібні для запуску застосунку. Якщо проблема повториться, перезавантажте телефон.</string>
   <string name="status_local_network_permission_needed">Дозвольте доступ до локальної мережі, щоб підключитися до цього сервера SUPLA.</string>
   <string name="status_allow_local_network">Дозволити доступ до локальної мережі</string>
   <string name="status_open_app_settings">Відкрити налаштування застосунку</string>

@@ -21,8 +21,11 @@ import android.content.Context
 import org.supla.android.core.infrastructure.BuildConfigProxy
 import org.supla.android.core.infrastructure.DateProvider
 import org.supla.android.core.infrastructure.ThreadHandler
+import org.supla.android.core.infrastructure.storage.DebugFileLoggingTree
 import org.supla.android.core.networking.suplaclient.SuplaClientEvent
+import org.supla.android.core.networking.suplaclient.SuplaClientState
 import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
+import org.supla.android.core.notifications.NotificationsHelper
 import org.supla.android.core.storage.EncryptedPreferences
 import org.supla.android.data.source.ProfileRepository
 import org.supla.android.db.room.app.AppDatabase
@@ -39,14 +42,17 @@ class InitializationUseCase @Inject constructor(
   private val loadUserIconsIntoCacheUseCase: LoadUserIconsIntoCacheUseCase,
   private val measurementsDatabase: MeasurementsDatabase,
   private val encryptedPreferences: EncryptedPreferences,
+  private val debugFileLoggingTree: DebugFileLoggingTree,
+  private val notificationsHelper: NotificationsHelper,
   private val profileRepository: ProfileRepository,
+  private val stateHolder: SuplaClientStateHolder,
   private val buildConfigProxy: BuildConfigProxy,
   private val threadHandler: ThreadHandler,
   private val dateProvider: DateProvider,
-  private val stateHolder: SuplaClientStateHolder,
   private val appDatabase: AppDatabase
 ) {
   operator fun invoke(context: Context) {
+    setupDebugFileLogging()
     val initializationStartTime = dateProvider.currentTimestamp()
 
     // Open databases and migrate if needed.
@@ -65,7 +71,8 @@ class InitializationUseCase @Inject constructor(
       encryptedPreferences.lockScreenSettings.pinForAppRequired
     } catch (exception: Exception) {
       Timber.e(exception, "Could not check lock screen settings!")
-      false
+      stateHolder.handleEvent(SuplaClientEvent.Error(SuplaClientState.Reason.LockSettingsUnavailable))
+      return
     }
 
     // Wait a moment to avoid screen blinking
@@ -83,6 +90,8 @@ class InitializationUseCase @Inject constructor(
       loadUserIconsIntoCacheUseCase.invoke().blockingAwait()
     }
 
+    notificationsHelper.registerForToken()
+
     // Go to next state
     Timber.d("Active profile found: $profileFound, pin required: $pinRequired")
     if (pinRequired) {
@@ -91,6 +100,19 @@ class InitializationUseCase @Inject constructor(
       stateHolder.handleEvent(SuplaClientEvent.Initialized)
     } else {
       stateHolder.handleEvent(SuplaClientEvent.NoAccount)
+    }
+  }
+
+  private fun setupDebugFileLogging() {
+    val enabled = try {
+      encryptedPreferences.devLogActive
+    } catch (exception: Exception) {
+      Timber.w(exception, "Could not read the debug file logging setting")
+      return
+    }
+
+    if (enabled && debugFileLoggingTree !in Timber.forest()) {
+      Timber.plant(debugFileLoggingTree)
     }
   }
 

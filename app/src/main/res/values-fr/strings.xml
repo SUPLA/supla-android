@@ -598,6 +598,7 @@
   <string name="shading_system_extension">Déploiement :</string>
   <string name="status_initializing">Mise en service…</string>
   <string name="status_try_again">Essayez à nouveau</string>
+  <string name="status_lock_settings_unavailable">Impossible de lire les données nécessaires au démarrage de l’application. Si le problème se reproduit, redémarrez votre téléphone.</string>
   <string name="status_local_network_permission_needed">Autorisez l’accès au réseau local pour vous connecter à ce serveur SUPLA.</string>
   <string name="status_allow_local_network">Autoriser l’accès au réseau local</string>
   <string name="status_open_app_settings">Ouvrir les paramètres de l’application</string>

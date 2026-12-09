@@ -20,7 +20,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 import io.reactivex.rxjava3.core.Completable
 import org.supla.android.core.networking.suplaclient.SuplaClientProvider
 import org.supla.android.core.networking.suplaclient.SuplaClientState
-import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -33,19 +32,12 @@ class DisconnectUseCase @Inject constructor(
     invokeSynchronous(reason)
   }
 
+  @Throws(InterruptedException::class)
   fun invokeSynchronous(reason: SuplaClientState.Reason? = null) {
-    val suplaClient = suplaClientProvider.provide()
-    if (suplaClient != null && suplaClient.canceled().not()) {
+    val suplaClient = suplaClientProvider.provide() ?: return
+    if (!suplaClient.canceled()) {
       suplaClient.cancel(reason)
-      try {
-        suplaClient.join()
-      } catch (ex: InterruptedException) {
-        Timber.w(ex, "Supla client thread joining broken by InterruptedException")
-      }
-    } else {
-      // It may happen, that supla client is not running but created
-      // If it will be marked as canceled, supla app will initialize it again.
-      suplaClient?.cancel()
     }
+    suplaClient.join()
   }
 }

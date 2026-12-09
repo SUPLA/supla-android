@@ -612,6 +612,7 @@
   <string name="shading_system_extension">Uitbreiding:</string>
   <string name="status_initializing">Inbedrijfstelling…</string>
   <string name="status_try_again">Probeer opnieuw</string>
+  <string name="status_lock_settings_unavailable">De app kon de gegevens die nodig zijn om te starten niet lezen. Als het probleem opnieuw optreedt, start je telefoon dan opnieuw op.</string>
   <string name="status_local_network_permission_needed">Sta toegang tot het lokale netwerk toe om verbinding te maken met deze SUPLA-server.</string>
   <string name="status_allow_local_network">Toegang tot lokaal netwerk toestaan</string>
   <string name="status_open_app_settings">App-instellingen openen</string>

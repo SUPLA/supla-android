@@ -51,6 +51,11 @@ class FinishConnectionWorker @AssistedInject constructor(
     if (isStopped) {
       Timber.d("Supla client process terminator canceled")
     } else {
+      when (suplaClientStateHolder.stateOrNull()) {
+        is SuplaClientState.Initialization,
+        is SuplaClientState.InitializationFailed -> return Result.success()
+        else -> Unit
+      }
       disconnectUseCase.invokeSynchronous()
       Timber.d("Supla client process terminated")
 

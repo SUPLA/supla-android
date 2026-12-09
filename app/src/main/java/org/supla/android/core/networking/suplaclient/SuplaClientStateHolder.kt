@@ -37,7 +37,7 @@ class SuplaClientStateHolder @Inject constructor(
   threading: SuplaThreading
 ) {
 
-  private var stateSubject: BehaviorSubject<SuplaClientState> = BehaviorSubject.createDefault(SuplaClientState.Initialization)
+  private val stateSubject: BehaviorSubject<SuplaClientState> = BehaviorSubject.createDefault(SuplaClientState.Initialization())
 
   init {
     stateSubject
@@ -63,6 +63,12 @@ class SuplaClientStateHolder @Inject constructor(
   fun state(): Observable<SuplaClientState> = stateSubject.hide()
 
   fun stateOrNull(): SuplaClientState? = stateSubject.value
+
+  fun retryInitialization(): Boolean = synchronized(this) {
+    val failure = stateSubject.value as? SuplaClientState.InitializationFailed ?: return@synchronized false
+    stateSubject.onNext(SuplaClientState.Initialization(started = failure.started))
+    true
+  }
 
   fun handleEvent(event: SuplaClientEvent) {
     synchronized(this) {

@@ -69,7 +69,8 @@ fun StatusViewScope.View(
         viewState = viewState,
         onCancelAndGoToProfilesClick = { onCancelAndGoToProfilesClick() }
       )
-    StatusViewState.ViewType.ERROR ->
+    StatusViewState.ViewType.ERROR,
+    StatusViewState.ViewType.INITIALIZATION_ERROR ->
       ErrorStatusView(
         viewState = viewState,
         onTryAgainClick = { onTryAgain() },
@@ -150,13 +151,15 @@ fun ErrorStatusView(
       )
     }
 
-    Button(
-      text = stringResource(id = R.string.profile_plural),
-      onClick = onProfilesClick,
-      modifier = Modifier
-        .align(Alignment.BottomCenter)
-        .padding(all = Distance.default)
-    )
+    if (viewState.viewType == StatusViewState.ViewType.ERROR) {
+      Button(
+        text = stringResource(id = R.string.profile_plural),
+        onClick = onProfilesClick,
+        modifier = Modifier
+          .align(Alignment.BottomCenter)
+          .padding(all = Distance.default)
+      )
+    }
   }
 }
 

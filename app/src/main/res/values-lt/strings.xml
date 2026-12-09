@@ -589,6 +589,7 @@
   <string name="shading_system_extension">Išskleidimas:</string>
   <string name="status_initializing">Paleidimas…</string>
   <string name="status_try_again">Pabandykite dar kartą</string>
+  <string name="status_lock_settings_unavailable">Nepavyko nuskaityti programėlei paleisti reikalingų duomenų. Jei problema pasikartos, paleiskite telefoną iš naujo.</string>
   <string name="status_local_network_permission_needed">Leiskite pasiekti vietinį tinklą, kad galėtumėte prisijungti prie šio SUPLA serverio.</string>
   <string name="status_allow_local_network">Leisti pasiekti vietinį tinklą</string>
   <string name="status_open_app_settings">Atidaryti programos nustatymus</string>

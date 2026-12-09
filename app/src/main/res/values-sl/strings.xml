@@ -609,6 +609,7 @@
   <string name="shading_system_extension">Razvijanje:</string>
   <string name="status_initializing">Prižiganje…</string>
   <string name="status_try_again">Poskusi ponovno</string>
+  <string name="status_lock_settings_unavailable">Podatkov, potrebnih za zagon aplikacije, ni bilo mogoče prebrati. Če se težava ponovi, znova zaženi telefon.</string>
   <string name="status_local_network_permission_needed">Dovoli dostop do lokalnega omrežja, da se povežeš s tem strežnikom SUPLA.</string>
   <string name="status_allow_local_network">Dovoli dostop do lokalnega omrežja</string>
   <string name="status_open_app_settings">Odpri nastavitve aplikacije</string>

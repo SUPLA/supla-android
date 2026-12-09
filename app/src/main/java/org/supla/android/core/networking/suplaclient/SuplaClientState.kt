@@ -26,23 +26,20 @@ sealed interface SuplaClientState {
 
   fun nextState(event: SuplaClientEvent): SuplaClientState?
 
-  data object Initialization : SuplaClientState {
-    private var initialized = false
-    private var started = false
-
+  data class Initialization(val started: Boolean = false, val initialized: Boolean = false) : SuplaClientState {
     override fun nextState(event: SuplaClientEvent): SuplaClientState? {
       return when (event) {
-        SuplaClientEvent.OnStart -> {
-          started = true
-          if (initialized) Connecting() else null
-        }
-        SuplaClientEvent.NetworkConnected -> null
+        SuplaClientEvent.OnStart -> if (initialized) Connecting() else copy(started = true)
+        SuplaClientEvent.OnStop -> if (started) copy(started = false) else null
+        SuplaClientEvent.NetworkConnected,
+        is SuplaClientEvent.Finish -> null
         SuplaClientEvent.Lock -> Locked
-        SuplaClientEvent.Initialized -> {
-          initialized = true
-          if (started) Connecting() else null
-        }
+        SuplaClientEvent.Initialized -> if (started) Connecting() else copy(initialized = true)
         SuplaClientEvent.NoAccount -> FirstProfileCreation
+        is SuplaClientEvent.Error -> {
+          check(event.reason == Reason.LockSettingsUnavailable) { "Unexpected event in Initialization: $event" }
+          InitializationFailed(started)
+        }
         else -> {
           throw IllegalStateException("Unexpected event in Initialization: $event")
         }
@@ -50,11 +47,21 @@ sealed interface SuplaClientState {
     }
   }
 
+  data class InitializationFailed(val started: Boolean) : SuplaClientState {
+    override fun nextState(event: SuplaClientEvent): SuplaClientState? =
+      when (event) {
+        SuplaClientEvent.OnStart -> if (!started) copy(started = true) else null
+        SuplaClientEvent.OnStop -> if (started) copy(started = false) else null
+        else -> null
+      }
+  }
+
   data object Locked : SuplaClientState {
     override fun nextState(event: SuplaClientEvent): SuplaClientState? {
       return when (event) {
         SuplaClientEvent.Lock,
         SuplaClientEvent.OnStart,
+        SuplaClientEvent.OnStop,
         SuplaClientEvent.NetworkConnected,
         is SuplaClientEvent.Finish -> null
         SuplaClientEvent.Unlock -> Connecting()
@@ -75,6 +82,7 @@ sealed interface SuplaClientState {
       return when (event) {
         SuplaClientEvent.Connecting -> Connecting()
         SuplaClientEvent.OnStart,
+        SuplaClientEvent.OnStop,
         SuplaClientEvent.NetworkConnected,
         is SuplaClientEvent.Finish -> null
         // others which should not occur
@@ -96,6 +104,7 @@ sealed interface SuplaClientState {
         SuplaClientEvent.Connected -> Connected
         SuplaClientEvent.Connecting,
         SuplaClientEvent.Initialized,
+        SuplaClientEvent.OnStop,
         SuplaClientEvent.OnStart -> null
         SuplaClientEvent.Lock -> Locked
         SuplaClientEvent.NetworkConnected -> Connecting()
@@ -114,6 +123,7 @@ sealed interface SuplaClientState {
     override fun nextState(event: SuplaClientEvent): SuplaClientState? {
       return when (event) {
         SuplaClientEvent.OnStart,
+        SuplaClientEvent.OnStop,
         SuplaClientEvent.NetworkConnected -> null
         SuplaClientEvent.Connecting -> Connecting()
         SuplaClientEvent.Lock -> Locked
@@ -134,6 +144,7 @@ sealed interface SuplaClientState {
     override fun nextState(event: SuplaClientEvent): SuplaClientState? {
       return when (event) {
         SuplaClientEvent.OnStart,
+        SuplaClientEvent.OnStop,
         is SuplaClientEvent.Cancel,
         SuplaClientEvent.Connecting,
         SuplaClientEvent.Connected,
@@ -154,6 +165,7 @@ sealed interface SuplaClientState {
     override fun nextState(event: SuplaClientEvent): SuplaClientState? {
       return when (event) {
         SuplaClientEvent.OnStart,
+        SuplaClientEvent.OnStop,
         SuplaClientEvent.Lock,
         is SuplaClientEvent.Cancel,
         SuplaClientEvent.NetworkConnected -> null
@@ -174,6 +186,7 @@ sealed interface SuplaClientState {
     override fun nextState(event: SuplaClientEvent): SuplaClientState? {
       return when (event) {
         is SuplaClientEvent.Cancel,
+        SuplaClientEvent.OnStop,
         SuplaClientEvent.NetworkConnected -> null
         SuplaClientEvent.Initialized,
         SuplaClientEvent.AddWizardFinished -> Connecting()
@@ -199,6 +212,8 @@ sealed interface SuplaClientState {
   }
 
   sealed interface Reason {
+    data object LockSettingsUnavailable : Reason
+
     data class ConnectionError(val error: SuplaConnError) : Reason
 
     data class RegisterError(val error: SuplaRegisterError) : Reason {

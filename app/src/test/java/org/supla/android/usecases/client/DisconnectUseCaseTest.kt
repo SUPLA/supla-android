@@ -24,6 +24,7 @@ import io.mockk.impl.annotations.InjectMockKs
 import io.mockk.impl.annotations.MockK
 import io.mockk.mockk
 import io.mockk.verify
+import io.mockk.verifyOrder
 import org.junit.Before
 import org.junit.Test
 import org.supla.android.core.networking.suplaclient.SuplaClientApi
@@ -42,11 +43,11 @@ class DisconnectUseCaseTest {
   }
 
   @Test
-  fun `should disconnect when canceled`() {
+  fun `should wait for a client that is already canceled`() {
     // given
     val suplaClient: SuplaClientApi = mockk {
       every { canceled() } returns true
-      every { cancel() } answers {}
+      every { join() } answers {}
     }
     every { suplaClientProvider.provide() } returns suplaClient
 
@@ -57,7 +58,7 @@ class DisconnectUseCaseTest {
     observer.assertComplete()
     verify {
       suplaClient.canceled()
-      suplaClient.cancel()
+      suplaClient.join()
     }
     confirmVerified(suplaClient)
   }
@@ -77,7 +78,7 @@ class DisconnectUseCaseTest {
 
     // then
     observer.assertComplete()
-    verify {
+    verifyOrder {
       suplaClient.canceled()
       suplaClient.cancel()
       suplaClient.join()

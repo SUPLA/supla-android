@@ -614,6 +614,7 @@
   <string name="shading_system_extension">Rozwinięcie:</string>
   <string name="status_initializing">Uruchamianie…</string>
   <string name="status_try_again">Spróbuj ponownie</string>
+  <string name="status_lock_settings_unavailable">Nie udało się odczytać danych potrzebnych do uruchomienia aplikacji. Jeśli problem się powtórzy, uruchom ponownie telefon.</string>
   <string name="status_local_network_permission_needed">Zezwól na dostęp do sieci lokalnej, aby połączyć się z tym serwerem SUPLA.</string>
   <string name="status_allow_local_network">Zezwól na dostęp do sieci lokalnej</string>
   <string name="status_open_app_settings">Otwórz ustawienia aplikacji</string>

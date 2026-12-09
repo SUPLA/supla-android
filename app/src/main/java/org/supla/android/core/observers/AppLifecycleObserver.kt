@@ -43,6 +43,7 @@ class AppLifecycleObserver @Inject constructor(
 
   override fun onStop(owner: LifecycleOwner) {
     super.onStop(owner)
+    suplaClientStateHolder.handleEvent(SuplaClientEvent.OnStop)
     WorkManager.getInstance(context).enqueueUniqueWork(
       FinishConnectionWorker.NAME,
       ExistingWorkPolicy.REPLACE,
