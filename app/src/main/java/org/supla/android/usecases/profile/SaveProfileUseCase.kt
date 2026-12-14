@@ -34,6 +34,7 @@ import javax.inject.Singleton
 
 @Singleton
 class SaveProfileUseCase @Inject constructor(
+  private val activateProfileUseCase: ActivateProfileUseCase,
   private val deleteProfileRelatedDataUseCase: DeleteProfileRelatedDataUseCase,
   private val encryptedPreferences: EncryptedPreferences,
   private val profileRepository: ProfileRepository,
@@ -63,7 +64,7 @@ class SaveProfileUseCase @Inject constructor(
     val toInsert = profileDto.entity.asNew(profiles)
     return profileRepository.insert(toInsert)
       .flatMap { updateAccessIdPassword(it, profileDto.accessIdPassword) }
-      .map { Result(it, reconnectNeeded = toInsert.active) }
+      .map { Result(it, firstProfileCreated = toInsert.active) }
   }
 
   private fun update(profileDto: ProfileDto, originalProfile: ProfileEntity): Single<Result> =
@@ -71,15 +72,15 @@ class SaveProfileUseCase @Inject constructor(
       .flatMap { credentials ->
         val profileEntity = profileDto.entity
 
-        if (!authDataChanged(profileDto, originalProfile, credentials)) {
+        val save = if (!authDataChanged(profileDto, originalProfile, credentials)) {
           profileRepository.update(profileEntity)
-            .andThen(Single.just(Result(profileEntity.id, false)))
         } else {
-          deleteProfileRelatedDataUseCase(profileEntity.id)
+          val saveCredentials = deleteProfileRelatedDataUseCase(profileEntity.id)
             .andThen(profileRepository.update(profileEntity.asUpdate()))
-            .andThen(updateAccessIdPassword(profileEntity.id, profileDto.accessIdPassword, credentials))
-            .map { Result(it, profileEntity.active) }
+            .andThen(updateAccessIdPassword(profileEntity.id, profileDto.accessIdPassword, credentials).ignoreElement())
+          if (originalProfile.active) activateProfileUseCase.replaceSession(saveCredentials) else saveCredentials
         }
+        save.andThen(Single.just(Result(profileEntity.id)))
       }
 
   private fun authDataChanged(profileDto: ProfileDto, profileEntity: ProfileEntity, profileCredentials: ProfileCredentials): Boolean {
@@ -155,7 +156,7 @@ class SaveProfileUseCase @Inject constructor(
 
   data class Result(
     val profileId: Long,
-    val reconnectNeeded: Boolean
+    val firstProfileCreated: Boolean = false
   )
 }
 

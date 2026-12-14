@@ -129,11 +129,11 @@ interface BaseAuthorizationViewModelScope : AuthorizationDialogScope {
     }
   }
 
-  fun login(userName: String, password: String) {
+  fun login(password: String) {
     launch {
       try {
         updateAuthorizationDialogState { it?.copy(processing = true) }
-        val result = threading.io { loginUseCase(userName, password).await() }
+        val result = threading.io { loginUseCase(password).await() }
         updateAuthorizationDialogState { it?.copy(processing = false) }
 
         // Success

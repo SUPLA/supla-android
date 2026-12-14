@@ -31,14 +31,12 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import org.supla.android.SuplaApp
-import org.supla.android.core.SuplaAppApi
-import org.supla.android.core.SuplaAppProvider
+import org.supla.android.core.networking.suplaclient.SuplaClientApi
 import org.supla.android.core.networking.suplaclient.SuplaClientProvider
+import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
 import org.supla.android.core.storage.ApplicationPreferences
 import org.supla.android.data.formatting.DateFormatter
 import org.supla.android.lib.AndroidSuplaClientMessageHandler
-import org.supla.android.lib.SuplaClient
 import org.supla.android.widget.WidgetPreferences
 import javax.inject.Named
 import javax.inject.Singleton
@@ -67,14 +65,8 @@ class ApplicationModule {
 
   @Provides
   @Singleton
-  fun provideSuplaClientProvider(): SuplaClientProvider = object : SuplaClientProvider {
-    override fun provide(): SuplaClient? = SuplaApp.getApp().getSuplaClient()
-  }
-
-  @Provides
-  @Singleton
-  fun provideSuplaAppProvider(): SuplaAppProvider = object : SuplaAppProvider {
-    override fun provide(): SuplaAppApi = SuplaApp.getApp()
+  fun provideSuplaClientProvider(stateHolder: SuplaClientStateHolder): SuplaClientProvider = object : SuplaClientProvider {
+    override fun provide(): SuplaClientApi? = stateHolder.currentClient()
   }
 
   @Provides

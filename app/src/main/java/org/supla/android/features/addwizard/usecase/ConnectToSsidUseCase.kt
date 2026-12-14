@@ -36,11 +36,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
-import org.supla.android.core.networking.suplaclient.SuplaClientState
 import org.supla.android.extensions.isNull
 import org.supla.android.features.addwizard.usecase.receiver.ConnectResult
 import org.supla.android.features.addwizard.usecase.receiver.LegacyNetworkBroadcastReceiver
-import org.supla.android.usecases.client.DisconnectUseCase
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -52,7 +50,6 @@ private const val INVALID_INT = -1
 
 @Singleton
 class ConnectToSsidUseCase @Inject constructor(
-  private val disconnectUseCase: DisconnectUseCase,
   connectivityManager: ConnectivityManager,
   @ApplicationContext context: Context,
   wifiManager: WifiManager
@@ -64,7 +61,6 @@ class ConnectToSsidUseCase @Inject constructor(
 
   suspend fun connect(ssid: String): ConnectResult {
     mutex.withLock {
-      disconnectUseCase.invokeSynchronous(SuplaClientState.Reason.AddWizardStarted)
       return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
         Timber.i("Asking connectivity handler")
         connectivityHandler.connect(ssid)

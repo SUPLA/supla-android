@@ -1,4 +1,4 @@
-package org.supla.android.core.networking.suplaclient
+package org.supla.core.shared.data.model.suplaclient
 /*
 Copyright (C) AC SOFTWARE SP. Z O.O.
 
@@ -17,9 +17,12 @@ along with this program; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 
+import org.supla.core.shared.networking.SuplaClientSharedApi
+
 sealed interface SuplaClientEvent {
   data object Initialized : SuplaClientEvent
   data object NoAccount : SuplaClientEvent
+  data object FirstProfileCreated : SuplaClientEvent
   data object Connecting : SuplaClientEvent
   data object Connected : SuplaClientEvent
   data object Lock : SuplaClientEvent
@@ -27,10 +30,27 @@ sealed interface SuplaClientEvent {
   data object OnStart : SuplaClientEvent
   data object OnStop : SuplaClientEvent
   data object NetworkConnected : SuplaClientEvent
+  class AddWizardStarted(val onReady: (Throwable?) -> Unit) : SuplaClientEvent {
+    override fun toString() = "AddWizardStarted"
+  }
   data object AddWizardFinished : SuplaClientEvent
+  data object RetryRequested : SuplaClientEvent
+  data object LocalNetworkPermissionGranted : SuplaClientEvent
+  class ProfileSwitchStarted(val onReady: (Throwable?) -> Unit) : SuplaClientEvent {
+    override fun toString() = "ProfileSwitchStarted"
+  }
+  data object ProfileActivated : SuplaClientEvent
+  class LoginDataProvided(internal val password: String) : SuplaClientEvent {
+    override fun toString() = "LoginDataProvided"
+  }
 
   data class Cancel(val reason: SuplaClientState.Reason? = null) : SuplaClientEvent
-  data class Finish(val reason: SuplaClientState.Reason? = null) : SuplaClientEvent
+  class DisconnectRequested(val onReady: (Throwable?) -> Unit) : SuplaClientEvent {
+    override fun toString() = "DisconnectRequested"
+  }
+  data class StopRequested(val reason: SuplaClientState.Reason, val lockRequested: Boolean) : SuplaClientEvent
+  data class Finished(val client: SuplaClientSharedApi) : SuplaClientEvent
+  data object StopNotNeeded : SuplaClientEvent
   data class Error(val reason: SuplaClientState.Reason) : SuplaClientEvent
 }
 
@@ -44,6 +64,10 @@ sealed class IllegalEvent(message: String) : IllegalStateException(message) {
   class IllegalUnlockEvent(message: String) : IllegalEvent(message)
   class IllegalFinishEvent(message: String) : IllegalEvent(message)
   class IllegalErrorEvent(message: String) : IllegalEvent(message)
+  class IllegalAddWizardStartedEvent(message: String) : IllegalEvent(message)
   class IllegalAddWizardFinishedEvent(message: String) : IllegalEvent(message)
   class IllegalAddWizardStoppedEvent(message: String) : IllegalEvent(message)
+  class IllegalProfileSwitchStartedEvent(message: String) : IllegalEvent(message)
+  class IllegalFirstProfileCreatedEvent(message: String) : IllegalEvent(message)
+  class IllegalLoginDataProvidedEvent(message: String) : IllegalEvent(message)
 }

@@ -17,7 +17,6 @@ package org.supla.android.usecases.profile
  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
 
-import android.content.Context
 import io.mockk.MockKAnnotations
 import io.mockk.Runs
 import io.mockk.coEvery
@@ -32,6 +31,8 @@ import io.mockk.mockkObject
 import io.mockk.verify
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Observable
+import io.reactivex.rxjava3.schedulers.Schedulers
+import io.reactivex.rxjava3.subjects.CompletableSubject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Before
@@ -40,20 +41,16 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.junit.MockitoJUnitRunner
 import org.supla.android.core.MainDispatcherRule
-import org.supla.android.core.SuplaAppApi
-import org.supla.android.core.SuplaAppProvider
 import org.supla.android.core.infrastructure.NativeLoader
 import org.supla.android.core.infrastructure.suplaclient.SingleCallProvider
-import org.supla.android.core.networking.suplaclient.SuplaClientEvent
-import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
 import org.supla.android.core.storage.EncryptedPreferences
 import org.supla.android.data.source.ProfileRepository
 import org.supla.android.data.source.local.entity.ProfileEntity
 import org.supla.android.lib.SuplaClient
 import org.supla.android.lib.singlecall.SingleCall
 import org.supla.android.tools.SuplaThreading
-import org.supla.android.usecases.client.DisconnectUseCase
 import org.supla.android.widget.WidgetManager
+import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(MockitoJUnitRunner::class)
@@ -63,16 +60,10 @@ class DeleteProfileUseCaseTest {
   val mainDispatcherRule = MainDispatcherRule()
 
   @MockK
-  private lateinit var context: Context
-
-  @MockK
   private lateinit var deleteProfileRelatedDataUseCase: DeleteProfileRelatedDataUseCase
 
   @MockK
   private lateinit var activateProfileUseCase: ActivateProfileUseCase
-
-  @MockK
-  private lateinit var suplaClientStateHolder: SuplaClientStateHolder
 
   @MockK
   private lateinit var encryptedPreferences: EncryptedPreferences
@@ -82,12 +73,6 @@ class DeleteProfileUseCaseTest {
 
   @MockK
   private lateinit var profileRepository: ProfileRepository
-
-  @MockK
-  private lateinit var disconnectUseCase: DisconnectUseCase
-
-  @MockK
-  private lateinit var suplaAppProvider: SuplaAppProvider
 
   @MockK
   private lateinit var threading: SuplaThreading
@@ -140,9 +125,7 @@ class DeleteProfileUseCaseTest {
     }
     coVerify { encryptedPreferences.removeProfileCredentials(profileId) }
     confirmVerified(
-      profileRepository, suplaAppProvider,
-      context, activateProfileUseCase, suplaClientStateHolder,
-      disconnectUseCase, widgetManager, deleteProfileRelatedDataUseCase,
+      profileRepository, activateProfileUseCase, widgetManager, deleteProfileRelatedDataUseCase,
       singleCall, encryptedPreferences
     )
   }
@@ -159,8 +142,11 @@ class DeleteProfileUseCaseTest {
     every { deleteProfileRelatedDataUseCase.invoke(profileId) } returns Completable.complete()
     every { profileRepository.deleteProfile(profile) } returns Completable.complete()
     every { profileRepository.findAllProfiles() } returns Observable.just(emptyList())
-    every { disconnectUseCase.invoke() } returns Completable.complete()
-    every { suplaClientStateHolder.handleEvent(SuplaClientEvent.NoAccount) } answers {}
+    val clientStopped = CompletableSubject.create()
+    every { activateProfileUseCase.replaceSession(any(), SuplaClientEvent.NoAccount) } answers {
+      clientStopped.andThen(firstArg<Completable>())
+    }
+    every { threading.schedulers.io } returns Schedulers.trampoline()
     every { widgetManager.onProfileRemoved(profileId) } answers {}
 
     val singleCall: SingleCall = mockk {
@@ -176,13 +162,15 @@ class DeleteProfileUseCaseTest {
     val testObserver = useCase(profile).test()
 
     // then
+    testObserver.assertNotComplete()
+    verify(exactly = 0) { profileRepository.deleteProfile(profile) }
+    clientStopped.onComplete()
     testObserver.assertComplete()
 
     verify {
       profileRepository.deleteProfile(profile)
       profileRepository.findAllProfiles()
-      disconnectUseCase.invoke()
-      suplaClientStateHolder.handleEvent(SuplaClientEvent.NoAccount)
+      activateProfileUseCase.replaceSession(any(), SuplaClientEvent.NoAccount)
       widgetManager.onProfileRemoved(profileId)
       deleteProfileRelatedDataUseCase.invoke(profileId)
       singleCallProvider.provide(profileId)
@@ -190,9 +178,7 @@ class DeleteProfileUseCaseTest {
     }
     coVerify { encryptedPreferences.removeProfileCredentials(profileId) }
     confirmVerified(
-      profileRepository, suplaAppProvider,
-      context, activateProfileUseCase, suplaClientStateHolder,
-      disconnectUseCase, widgetManager, deleteProfileRelatedDataUseCase,
+      profileRepository, activateProfileUseCase, widgetManager, deleteProfileRelatedDataUseCase,
       singleCall, encryptedPreferences
     )
   }
@@ -211,16 +197,11 @@ class DeleteProfileUseCaseTest {
     every { profileRepository.deleteProfile(profile) } returns Completable.complete()
     every { activateProfileUseCase.invoke(profileIdToActivate, true) } returns Completable.complete()
     every { profileRepository.findAllProfiles() } returns Observable.just(listOf(profileMock(profileIdToActivate, false)))
-    every { disconnectUseCase.invoke() } returns Completable.complete()
     every { widgetManager.onProfileRemoved(profileId) } answers {}
     val singleCall: SingleCall = mockk {
       every { registerPushNotificationClientToken(SuplaClient.SUPLA_APP_ID, "", profile) } just Runs
     }
     every { singleCallProvider.provide(profileId) } returns singleCall
-
-    val suplaApp = mockk<SuplaAppApi>()
-    every { suplaApp.SuplaClientInitIfNeed(any()) } returns null
-    every { suplaAppProvider.provide() } returns suplaApp
 
     every { threading.dispatchers } returns mockk {
       every { io } returns UnconfinedTestDispatcher()
@@ -237,9 +218,6 @@ class DeleteProfileUseCaseTest {
       profileRepository.deleteProfile(profile)
       profileRepository.findAllProfiles()
       activateProfileUseCase.invoke(profileIdToActivate, true)
-      suplaAppProvider.provide()
-      suplaApp.SuplaClientInitIfNeed(context)
-      disconnectUseCase.invoke()
       widgetManager.onProfileRemoved(profileId)
       deleteProfileRelatedDataUseCase.invoke(profileId)
       singleCallProvider.provide(profileId)
@@ -247,9 +225,7 @@ class DeleteProfileUseCaseTest {
     }
     coVerify { encryptedPreferences.removeProfileCredentials(profileId) }
     confirmVerified(
-      suplaApp, profileRepository, suplaAppProvider,
-      context, activateProfileUseCase, suplaClientStateHolder,
-      disconnectUseCase, widgetManager, deleteProfileRelatedDataUseCase,
+      profileRepository, activateProfileUseCase, widgetManager, deleteProfileRelatedDataUseCase,
       singleCall, encryptedPreferences
     )
   }

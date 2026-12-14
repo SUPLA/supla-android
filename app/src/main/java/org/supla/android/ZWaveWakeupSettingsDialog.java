@@ -31,7 +31,8 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import java.util.Timer;
 import java.util.TimerTask;
-import org.supla.android.lib.SuplaClient;
+import org.supla.android.core.networking.suplaclient.SuplaClientApi;
+import org.supla.android.core.networking.suplaclient.SuplaClientProvider;
 import org.supla.android.lib.SuplaConst;
 import org.supla.android.lib.ZWaveWakeUpSettings;
 
@@ -40,6 +41,7 @@ public class ZWaveWakeupSettingsDialog
         View.OnClickListener,
         NumberPicker.OnValueChangeListener {
   private final Activity activity;
+  private final SuplaClientProvider suplaClientProvider;
   private int ChannelID;
   private final AlertDialog dialog;
   private final LinearLayout llMain;
@@ -54,8 +56,9 @@ public class ZWaveWakeupSettingsDialog
   private final Button btnOK;
   private ZWaveWakeUpSettings settings;
 
-  ZWaveWakeupSettingsDialog(Activity activity) {
+  ZWaveWakeupSettingsDialog(Activity activity, SuplaClientProvider suplaClientProvider) {
     this.activity = activity;
+    this.suplaClientProvider = suplaClientProvider;
     AlertDialog.Builder builder = new AlertDialog.Builder(activity);
     LayoutInflater inflater =
         (LayoutInflater) activity.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
@@ -142,7 +145,7 @@ public class ZWaveWakeupSettingsDialog
 
       dialog.show();
 
-      SuplaClient client = SuplaApp.getApp().getSuplaClient();
+      SuplaClientApi client = suplaClientProvider.provide();
       if (client != null) {
         client.zwaveGetWakeUpSettings(ChannelID);
       }
@@ -161,7 +164,7 @@ public class ZWaveWakeupSettingsDialog
       btnOK.setVisibility(View.GONE);
       progressBar1.setVisibility(View.VISIBLE);
       startTimeoutTimer();
-      SuplaClient client = SuplaApp.getApp().getSuplaClient();
+      SuplaClientApi client = suplaClientProvider.provide();
       if (client != null) {
         client.zwaveSetWakeUpTime(ChannelID, pickersToSeconds());
       }

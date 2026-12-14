@@ -1,4 +1,4 @@
-package org.supla.android.core
+package org.supla.android.di.entrypoints
 /*
  Copyright (C) AC SOFTWARE SP. Z O.O.
 
@@ -17,16 +17,13 @@ package org.supla.android.core
  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
 
-import android.content.Context
-import org.supla.android.core.networking.suplaclient.SuplaClientApi
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import org.supla.android.core.networking.suplaclient.SuplaClientProvider
 
-interface SuplaAppProvider {
-  fun provide(): SuplaAppApi
-}
-
-@Suppress("ktlint:standard:function-naming")
-interface SuplaAppApi {
-  fun SuplaClientInitIfNeed(context: Context): SuplaClientApi?
-  fun SuplaClientInitIfNeed(context: Context, oneTimePassword: String): SuplaClientApi?
-  fun getSuplaClient(): SuplaClientApi?
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+interface SuplaClientProviderEntryPoint {
+  fun provideSuplaClientProvider(): SuplaClientProvider
 }

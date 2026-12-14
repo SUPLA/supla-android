@@ -17,8 +17,13 @@ package org.supla.android.core.networking.suplaclient
  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
 
+import io.mockk.mockk
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
+import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent
+import org.supla.core.shared.data.model.suplaclient.SuplaClientState
+import org.supla.core.shared.data.model.suplaclient.SuplaClientStateResult.Stay
+import org.supla.core.shared.data.model.suplaclient.SuplaClientStateResult.Transition
 
 class SuplaClientLocalNetworkPermissionTest {
   @Test
@@ -26,10 +31,18 @@ class SuplaClientLocalNetworkPermissionTest {
     val reason = SuplaClientState.Reason.LocalNetworkPermissionNeeded
     val finished = SuplaClientState.Finished(reason)
 
-    val disconnecting = SuplaClientState.Connecting().nextState(SuplaClientEvent.Cancel(reason))
-    assertThat(disconnecting).isEqualTo(SuplaClientState.Disconnecting(reason))
-    assertThat(disconnecting?.nextState(SuplaClientEvent.Finish())).isEqualTo(finished)
-    assertThat(finished.nextState(SuplaClientEvent.OnStart)).isNull()
-    assertThat(finished.nextState(SuplaClientEvent.Initialized)).isEqualTo(SuplaClientState.Connecting())
+    val disconnecting = SuplaClientState.Disconnecting(reason)
+    assertThat(SuplaClientState.Connecting().nextState(SuplaClientEvent.Cancel(reason), foreground = true))
+      .isEqualTo(Transition(disconnecting))
+    assertThat(disconnecting.nextState(SuplaClientEvent.Finished(mockk()), foreground = true)).isEqualTo(Transition(finished))
+    assertThat(finished.nextState(SuplaClientEvent.OnStart, foreground = true)).isEqualTo(Stay)
+    assertThat(finished.nextState(SuplaClientEvent.RetryRequested, foreground = true)).isEqualTo(Stay)
+    assertThat(finished.nextState(SuplaClientEvent.LocalNetworkPermissionGranted, foreground = true))
+      .isEqualTo(Transition(SuplaClientState.Starting()))
+  }
+
+  @Test
+  fun `should ignore a permission callback once the connection is running`() {
+    assertThat(SuplaClientState.Connecting().nextState(SuplaClientEvent.LocalNetworkPermissionGranted, foreground = true)).isEqualTo(Stay)
   }
 }

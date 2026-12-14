@@ -25,12 +25,12 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.FrameLayout;
 import javax.inject.Inject;
-import org.supla.android.SuplaApp;
+import org.supla.android.core.networking.suplaclient.SuplaClientApi;
+import org.supla.android.core.networking.suplaclient.SuplaClientProvider;
 import org.supla.android.data.source.ChannelGroupRepository;
 import org.supla.android.data.source.ChannelRepository;
 import org.supla.android.db.ChannelBase;
 import org.supla.android.db.ChannelGroup;
-import org.supla.android.lib.SuplaClient;
 
 public abstract class DetailLayout extends FrameLayout {
 
@@ -41,6 +41,7 @@ public abstract class DetailLayout extends FrameLayout {
 
   @Inject protected ChannelRepository channelRepository;
   @Inject protected ChannelGroupRepository channelGroupRepository;
+  @Inject protected SuplaClientProvider suplaClientProvider;
 
   public DetailLayout(Context context) {
     super(context);
@@ -132,8 +133,8 @@ public abstract class DetailLayout extends FrameLayout {
 
   public void onDetailHide() {}
 
-  public SuplaClient getClient(boolean force) {
-    SuplaClient client = SuplaApp.getApp().getSuplaClient();
+  public SuplaClientApi getClient(boolean force) {
+    SuplaClientApi client = suplaClientProvider.provide();
 
     if (!isDetailVisible() && !force) {
       return null;
@@ -142,12 +143,12 @@ public abstract class DetailLayout extends FrameLayout {
     return client;
   }
 
-  public SuplaClient getClient() {
+  public SuplaClientApi getClient() {
     return getClient(false);
   }
 
   public void deviceCalCfgRequest(int cmd, int dataType, byte[] data, boolean force) {
-    SuplaClient client = getClient(force);
+    SuplaClientApi client = getClient(force);
     if (client != null) {
       client.deviceCalCfgRequest(getRemoteId(), isGroup(), cmd, dataType, data);
     }

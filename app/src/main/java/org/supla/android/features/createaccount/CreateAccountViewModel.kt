@@ -19,7 +19,6 @@ package org.supla.android.features.createaccount
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Single
 import kotlinx.coroutines.launch
 import org.supla.android.core.ui.BaseViewModel
@@ -27,7 +26,6 @@ import org.supla.android.data.source.ProfileRepository
 import org.supla.android.extensions.subscribeBy
 import org.supla.android.features.deleteaccountweb.DeleteAccountWebFragment
 import org.supla.android.tools.SuplaThreading
-import org.supla.android.usecases.client.ReconnectUseCase
 import org.supla.android.usecases.profile.LoadProfileWithCredentialsUseCase
 import org.supla.android.usecases.profile.ProfileDto
 import org.supla.android.usecases.profile.ProfileSessionManager
@@ -39,9 +37,7 @@ import javax.inject.Inject
 class CreateAccountViewModel @Inject constructor(
   private val loadProfileWithCredentialsUseCase: LoadProfileWithCredentialsUseCase,
   private val profileSessionManager: ProfileSessionManager,
-  private val saveProfileUseCase: SaveProfileUseCase,
   private val profileRepository: ProfileRepository,
-  private val reconnectUseCase: ReconnectUseCase,
   threading: SuplaThreading
 ) : BaseViewModel<CreateAccountViewState, CreateAccountViewEvent>(CreateAccountViewState(), threading) {
 
@@ -148,14 +144,7 @@ class CreateAccountViewModel @Inject constructor(
 
   fun saveProfile(profileId: Long?) {
     getSaveSingle(profileId)
-      .flatMap { saveProfileUseCase(it) }
-      .flatMapCompletable {
-        if (it.reconnectNeeded) {
-          reconnectUseCase()
-        } else {
-          Completable.complete()
-        }
-      }
+      .flatMapCompletable(profileSessionManager::saveProfile)
       .attach()
       .subscribeBy(
         onComplete = { sendEvent(CreateAccountViewEvent.Close) },

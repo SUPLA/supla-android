@@ -28,16 +28,21 @@ import io.mockk.impl.annotations.MockK
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.verify
+import io.mockk.verifyOrder
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Single
+import io.reactivex.rxjava3.observers.TestObserver
+import io.reactivex.rxjava3.schedulers.Schedulers
 import org.junit.Before
 import org.junit.Test
 import org.supla.android.core.networking.suplacloud.CloudApiTokenProvider
 import org.supla.android.core.networking.suplacloud.SuplaCloudConfigHolder
+import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
 import org.supla.android.data.source.ProfileRepository
 import org.supla.android.data.source.local.entity.ProfileEntity
-import org.supla.android.usecases.client.ReconnectUseCase
-import org.supla.android.usecases.icon.LoadUserIconsIntoCacheUseCase
+import org.supla.android.tools.SuplaThreading
+import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent
+import org.supla.core.shared.data.model.suplaclient.SuplaClientState
 
 class ActivateProfileUseCaseTest {
 
@@ -51,10 +56,10 @@ class ActivateProfileUseCaseTest {
   private lateinit var cloudApiTokenProvider: CloudApiTokenProvider
 
   @MockK
-  private lateinit var loadUserIconsIntoCacheUseCase: LoadUserIconsIntoCacheUseCase
+  private lateinit var sessionStateHolder: SuplaClientStateHolder
 
   @MockK
-  private lateinit var reconnectUseCase: ReconnectUseCase
+  private lateinit var threading: SuplaThreading
 
   @InjectMockKs
   private lateinit var useCase: ActivateProfileUseCase
@@ -62,6 +67,13 @@ class ActivateProfileUseCaseTest {
   @Before
   fun setUp() {
     MockKAnnotations.init(this)
+    every { threading.schedulers.suplaClient } returns Schedulers.trampoline()
+    every { suplaCloudConfigHolder.clean() } just Runs
+    every { cloudApiTokenProvider.clean() } just Runs
+    every { sessionStateHolder.handleEvent(any<SuplaClientEvent.ProfileSwitchStarted>()) } answers {
+      firstArg<SuplaClientEvent.ProfileSwitchStarted>().onReady(null)
+    }
+    every { sessionStateHolder.handleEvent(SuplaClientEvent.ProfileActivated) } just Runs
   }
 
   @Test
@@ -85,6 +97,7 @@ class ActivateProfileUseCaseTest {
     verify {
       suplaCloudConfigHolder wasNot Called
       cloudApiTokenProvider wasNot Called
+      sessionStateHolder wasNot Called
     }
   }
 
@@ -99,12 +112,9 @@ class ActivateProfileUseCaseTest {
       every { active } returns true
     }
     every { profileRepository.findActiveProfile() } returns Single.just(activeProfile)
-    every { profileRepository.activateProfile(newActiveProfileId) } returns Completable.complete()
-
-    every { loadUserIconsIntoCacheUseCase.invoke() } returns Completable.complete()
-    every { reconnectUseCase.invoke() } returns Completable.complete()
-    every { suplaCloudConfigHolder.clean() } just Runs
-    every { cloudApiTokenProvider.clean() } just Runs
+    val saveProfile = mockk<() -> Unit>()
+    every { saveProfile() } returns Unit
+    every { profileRepository.activateProfile(newActiveProfileId) } returns Completable.fromAction { saveProfile() }
 
     // when
     val testObserver = useCase.invoke(newActiveProfileId, false).test()
@@ -114,17 +124,14 @@ class ActivateProfileUseCaseTest {
 
     verify { profileRepository.findActiveProfile() }
     verify { profileRepository.activateProfile(newActiveProfileId) }
-    verify { suplaCloudConfigHolder.clean() }
-    verify { cloudApiTokenProvider.clean() }
-    verify { reconnectUseCase.invoke() }
-    verify { loadUserIconsIntoCacheUseCase.invoke() }
-    confirmVerified(
-      profileRepository,
-      suplaCloudConfigHolder,
-      cloudApiTokenProvider,
-      reconnectUseCase,
-      loadUserIconsIntoCacheUseCase
-    )
+    verifyOrder {
+      sessionStateHolder.handleEvent(any<SuplaClientEvent.ProfileSwitchStarted>())
+      saveProfile()
+      suplaCloudConfigHolder.clean()
+      cloudApiTokenProvider.clean()
+      sessionStateHolder.handleEvent(SuplaClientEvent.ProfileActivated)
+    }
+    confirmVerified(profileRepository)
   }
 
   @Test
@@ -138,11 +145,6 @@ class ActivateProfileUseCaseTest {
     every { profileRepository.findActiveProfile() } returns Single.just(activeProfile)
     every { profileRepository.activateProfile(activeProfileId) } returns Completable.complete()
 
-    every { loadUserIconsIntoCacheUseCase.invoke() } returns Completable.complete()
-    every { reconnectUseCase.invoke() } returns Completable.complete()
-    every { suplaCloudConfigHolder.clean() } just Runs
-    every { cloudApiTokenProvider.clean() } just Runs
-
     // when
     val testObserver = useCase.invoke(activeProfileId, true).test()
 
@@ -151,17 +153,11 @@ class ActivateProfileUseCaseTest {
 
     verify { profileRepository.findActiveProfile() }
     verify { profileRepository.activateProfile(activeProfileId) }
-    verify { suplaCloudConfigHolder.clean() }
-    verify { cloudApiTokenProvider.clean() }
-    verify { reconnectUseCase.invoke() }
-    verify { loadUserIconsIntoCacheUseCase.invoke() }
-    confirmVerified(
-      profileRepository,
-      suplaCloudConfigHolder,
-      cloudApiTokenProvider,
-      reconnectUseCase,
-      loadUserIconsIntoCacheUseCase
-    )
+    verify {
+      sessionStateHolder.handleEvent(any<SuplaClientEvent.ProfileSwitchStarted>())
+      sessionStateHolder.handleEvent(SuplaClientEvent.ProfileActivated)
+    }
+    confirmVerified(profileRepository)
   }
 
   @Test
@@ -171,11 +167,6 @@ class ActivateProfileUseCaseTest {
     every { profileRepository.findActiveProfile() } returns Single.error(EmptyResultSetException(""))
     every { profileRepository.activateProfile(activeProfileId) } returns Completable.complete()
 
-    every { loadUserIconsIntoCacheUseCase.invoke() } returns Completable.complete()
-    every { reconnectUseCase.invoke() } returns Completable.complete()
-    every { suplaCloudConfigHolder.clean() } just Runs
-    every { cloudApiTokenProvider.clean() } just Runs
-
     // when
     val testObserver = useCase.invoke(activeProfileId, true).test()
 
@@ -184,17 +175,11 @@ class ActivateProfileUseCaseTest {
 
     verify { profileRepository.findActiveProfile() }
     verify { profileRepository.activateProfile(activeProfileId) }
-    verify { suplaCloudConfigHolder.clean() }
-    verify { cloudApiTokenProvider.clean() }
-    verify { reconnectUseCase.invoke() }
-    verify { loadUserIconsIntoCacheUseCase.invoke() }
-    confirmVerified(
-      profileRepository,
-      suplaCloudConfigHolder,
-      cloudApiTokenProvider,
-      reconnectUseCase,
-      loadUserIconsIntoCacheUseCase
-    )
+    verify {
+      sessionStateHolder.handleEvent(any<SuplaClientEvent.ProfileSwitchStarted>())
+      sessionStateHolder.handleEvent(SuplaClientEvent.ProfileActivated)
+    }
+    confirmVerified(profileRepository)
   }
 
   @Test
@@ -211,6 +196,38 @@ class ActivateProfileUseCaseTest {
     testObserver.assertError(error)
 
     verify { profileRepository.findActiveProfile() }
-    confirmVerified(profileRepository, suplaCloudConfigHolder, cloudApiTokenProvider)
+    confirmVerified(profileRepository)
+  }
+
+  @Test
+  fun `should finish the activation when the observer disposes during disconnect`() {
+    val observer = TestObserver<Void>()
+    every { profileRepository.findActiveProfile() } returns Single.error(EmptyResultSetException(""))
+    every { sessionStateHolder.handleEvent(any<SuplaClientEvent.ProfileSwitchStarted>()) } answers {
+      observer.dispose()
+      firstArg<SuplaClientEvent.ProfileSwitchStarted>().onReady(null)
+    }
+    every { profileRepository.activateProfile(123L) } returns Completable.complete()
+
+    useCase(123L).subscribe(observer)
+
+    observer.assertNotComplete()
+    verify { sessionStateHolder.handleEvent(SuplaClientEvent.ProfileActivated) }
+  }
+
+  @Test
+  fun `should keep cloud data when saving the active profile fails`() {
+    val error = IllegalStateException()
+    every { profileRepository.findActiveProfile() } returns Single.error(EmptyResultSetException(""))
+    every { profileRepository.activateProfile(123L) } returns Completable.error(error)
+    every { sessionStateHolder.handleEvent(SuplaClientEvent.Error(SuplaClientState.Reason.ProfileSwitchFailed)) } just Runs
+
+    useCase(123L).test().assertError(error)
+
+    verify {
+      sessionStateHolder.handleEvent(SuplaClientEvent.Error(SuplaClientState.Reason.ProfileSwitchFailed))
+      suplaCloudConfigHolder wasNot Called
+      cloudApiTokenProvider wasNot Called
+    }
   }
 }

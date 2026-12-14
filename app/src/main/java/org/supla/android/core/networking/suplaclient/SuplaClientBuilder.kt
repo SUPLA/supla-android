@@ -55,8 +55,8 @@ import javax.inject.Singleton
 @Singleton
 class SuplaClientBuilder @Inject constructor(private val dependencies: SuplaClientDependencies) {
 
-  fun build(context: Context, oneTimePassword: String?): SuplaClient =
-    SuplaClient(context, oneTimePassword, dependencies)
+  internal fun buildAndStart(context: Context, oneTimePassword: String?): SuplaClientApi =
+    SuplaClient(context, oneTimePassword, dependencies).apply { start() }
 }
 
 @Singleton

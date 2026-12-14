@@ -26,6 +26,14 @@ import android.net.Uri;
 import android.os.Build;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent;
+import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent.Cancel;
+import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent.Connecting;
+import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent.Finished;
+import org.supla.core.shared.data.model.suplaclient.SuplaClientState;
+import org.supla.core.shared.data.model.suplaclient.SuplaClientState.Reason;
+import org.supla.core.shared.data.model.suplaclient.SuplaClientState.Reason.NoNetwork;
+import org.supla.core.shared.data.model.suplaclient.SuplaClientState.Reason.VersionError;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -39,18 +47,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.json.JSONTokener;
 import org.supla.android.BuildConfig;
-import org.supla.android.SuplaApp;
 import org.supla.android.core.networking.suplaclient.LocalNetworkPermission;
 import org.supla.android.core.networking.suplaclient.SuplaClientApi;
 import org.supla.android.core.networking.suplaclient.SuplaClientDependencies;
-import org.supla.android.core.networking.suplaclient.SuplaClientEvent;
-import org.supla.android.core.networking.suplaclient.SuplaClientEvent.Cancel;
-import org.supla.android.core.networking.suplaclient.SuplaClientEvent.Connecting;
-import org.supla.android.core.networking.suplaclient.SuplaClientEvent.Finish;
-import org.supla.android.core.networking.suplaclient.SuplaClientState;
-import org.supla.android.core.networking.suplaclient.SuplaClientState.Reason;
-import org.supla.android.core.networking.suplaclient.SuplaClientState.Reason.NoNetwork;
-import org.supla.android.core.networking.suplaclient.SuplaClientState.Reason.VersionError;
 import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder;
 import org.supla.android.core.networking.suplacloud.SuplaCloudConfigHolder;
 import org.supla.android.core.notifications.NotificationsHelper;
@@ -941,7 +940,7 @@ public class SuplaClient extends Thread implements SuplaClientApi {
       cancel();
     }
     suplaClientStateHolder.handleEvent(
-        new SuplaClientEvent.Error(new SuplaClientState.Reason.ConnectionError(connError)));
+        new SuplaClientEvent.Error(new SuplaClientState.Reason.ConnectionError(connError.Code)));
   }
 
   private void onConnected() {
@@ -1027,7 +1026,7 @@ public class SuplaClient extends Thread implements SuplaClientApi {
 
     cancel();
     suplaClientStateHolder.handleEvent(
-        new SuplaClientEvent.Error(new SuplaClientState.Reason.RegisterError(registerError)));
+        new SuplaClientEvent.Error(new SuplaClientState.Reason.RegisterError(registerError.ResultCode)));
   }
 
   private void onRegistrationEnabled(SuplaRegistrationEnabled registrationEnabled) {
@@ -1453,8 +1452,17 @@ public class SuplaClient extends Thread implements SuplaClientApi {
     setChannelsOfflineUseCase.invoke();
   }
 
+  @Override
   public void run() {
+    try {
+      runClient();
+    } finally {
+      suplaClientStateHolder.handleEvent(new Finished(this));
+    }
+    Timber.d("SuplaClient Finished");
+  }
 
+  private void runClient() {
     // Needed to trigger database migration through Room.
     appDatabase.getOpenHelper().getReadableDatabase();
     measurementsDatabase.getOpenHelper().getReadableDatabase();
@@ -1543,10 +1551,6 @@ public class SuplaClient extends Thread implements SuplaClientApi {
         }
       }
     }
-
-    SuplaApp.getApp().OnSuplaClientFinished(this);
-    suplaClientStateHolder.handleEvent(new Finish());
-    Timber.d("SuplaClient Finished");
   }
 
   private boolean isAccessIDAuthentication(ProfileEntity profile) {

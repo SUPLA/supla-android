@@ -26,11 +26,11 @@ import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import org.supla.android.BuildConfig
-import org.supla.android.core.networking.suplaclient.SuplaClientEvent
-import org.supla.android.core.networking.suplaclient.SuplaClientState
 import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
 import org.supla.android.data.model.general.LockScreenScope
 import org.supla.android.usecases.lock.GetLockScreenSettingUseCase
+import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent
+import org.supla.core.shared.data.model.suplaclient.SuplaClientState
 import timber.log.Timber
 
 private const val BACKGROUND_ACTIVITY_TIME_DEBUG_S = 10
@@ -40,7 +40,6 @@ private const val BACKGROUND_ACTIVITY_TIME_S = 120
 class FinishConnectionWorker @AssistedInject constructor(
   @Assisted private val appContext: Context,
   @Assisted private val workerParameters: WorkerParameters,
-  private val disconnectUseCase: DisconnectUseCase,
   private val suplaClientStateHolder: SuplaClientStateHolder,
   private val getLockScreenSettingUseCase: GetLockScreenSettingUseCase,
 ) : Worker(appContext, workerParameters) {
@@ -53,16 +52,17 @@ class FinishConnectionWorker @AssistedInject constructor(
     } else {
       when (suplaClientStateHolder.stateOrNull()) {
         is SuplaClientState.Initialization,
-        is SuplaClientState.InitializationFailed -> return Result.success()
+        SuplaClientState.InitializationFailed -> return Result.success()
         else -> Unit
       }
-      disconnectUseCase.invokeSynchronous()
-      Timber.d("Supla client process terminated")
-
-      if (getLockScreenSettingUseCase() == LockScreenScope.APPLICATION) {
-        suplaClientStateHolder.handleEvent(SuplaClientEvent.Lock)
-      } else {
-        suplaClientStateHolder.handleEvent(SuplaClientEvent.Finish(SuplaClientState.Reason.AppInBackground))
+      var lockRequested = false
+      try {
+        lockRequested = getLockScreenSettingUseCase() == LockScreenScope.APPLICATION
+      } finally {
+        // Stop the connection even if reading the lock settings fails.
+        suplaClientStateHolder.handleEvent(
+          SuplaClientEvent.StopRequested(SuplaClientState.Reason.AppInBackground, lockRequested)
+        )
       }
     }
 

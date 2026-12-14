@@ -285,17 +285,16 @@ class BaseAuthorizationViewModelTest : CoroutineTest {
   @Test
   fun `should login with success`() = testScope.runTest {
     // given
-    val userName = "test@supla.org"
     val password = "password"
-    every { loginUseCase.invoke(userName, password) } returns Single.just(LoginUseCase.Result.Authorized)
+    every { loginUseCase.invoke(password) } returns Single.just(LoginUseCase.Result.Authorized)
 
     // when
-    viewModel.login(userName, password)
+    viewModel.login(password)
     advanceUntilIdle()
 
     // then
     verify { viewModel.onAuthorized(AuthorizationReason.Default) }
-    verify { loginUseCase.invoke(userName, password) }
+    verify { loginUseCase.invoke(password) }
     confirmVerified(loginUseCase, authorizeUseCase, suplaClientProvider, profileRepository)
   }
 
@@ -304,7 +303,7 @@ class BaseAuthorizationViewModelTest : CoroutineTest {
     // given
     val userName = "test@supla.org"
     val password = "password"
-    every { loginUseCase.invoke(userName, password) } returns Single.just(LoginUseCase.Result.Unauthorized)
+    every { loginUseCase.invoke(password) } returns Single.just(LoginUseCase.Result.Unauthorized)
 
     val profile: ProfileEntity = mockk {
       every { email } returns userName
@@ -320,7 +319,7 @@ class BaseAuthorizationViewModelTest : CoroutineTest {
     // when
     viewModel.showAuthorizationDialog()
     advanceUntilIdle()
-    viewModel.login(userName, password)
+    viewModel.login(password)
     advanceUntilIdle()
 
     // then
@@ -345,7 +344,7 @@ class BaseAuthorizationViewModelTest : CoroutineTest {
     }
     verify(exactly = 2) { suplaClientProvider.provide() }
     verify { profileRepository.findActiveProfile() }
-    verify { loginUseCase.invoke(userName, password) }
+    verify { loginUseCase.invoke(password) }
     confirmVerified(suplaClientProvider, loginUseCase, profileRepository, authorizeUseCase)
   }
 
@@ -355,7 +354,7 @@ class BaseAuthorizationViewModelTest : CoroutineTest {
     val userName = "test@supla.org"
     val password = "password"
     val exception = AuthorizationException.WithLocalizedString(localizedString(LocalizedStringId.RESULT_CODE_CLIENT_LIMIT_EXCEEDED))
-    every { loginUseCase.invoke(userName, password) } returns Single.error(exception)
+    every { loginUseCase.invoke(password) } returns Single.error(exception)
 
     val profile: ProfileEntity = mockk {
       every { email } returns userName
@@ -371,7 +370,7 @@ class BaseAuthorizationViewModelTest : CoroutineTest {
     // when
     viewModel.showAuthorizationDialog()
     advanceUntilIdle()
-    viewModel.login(userName, password)
+    viewModel.login(password)
     advanceUntilIdle()
 
     // then
@@ -394,7 +393,7 @@ class BaseAuthorizationViewModelTest : CoroutineTest {
     }
     verify(exactly = 2) { suplaClientProvider.provide() }
     verify { profileRepository.findActiveProfile() }
-    verify { loginUseCase.invoke(userName, password) }
+    verify { loginUseCase.invoke(password) }
     confirmVerified(suplaClientProvider, loginUseCase, profileRepository, authorizeUseCase)
   }
 

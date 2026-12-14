@@ -20,6 +20,7 @@ package org.supla.android.core.networking.suplaclient
 import org.supla.android.data.source.remote.ChannelConfigType
 import org.supla.android.data.source.remote.FieldType
 import org.supla.android.data.source.remote.SuplaChannelConfig
+import org.supla.android.lib.SuplaThermostatScheduleCfg
 import org.supla.android.lib.actions.ActionParameters
 import org.supla.core.shared.networking.SuplaClientSharedApi
 import org.supla.core.shared.networking.SuplaClientSharedProvider
@@ -30,12 +31,6 @@ interface SuplaClientProvider : SuplaClientSharedProvider {
 }
 
 interface SuplaClientApi : SuplaClientSharedApi {
-  fun cancel(reason: SuplaClientState.Reason? = null)
-  fun canceled(): Boolean
-
-  @Throws(InterruptedException::class)
-  fun join()
-
   fun reconnect()
 
   fun open(ID: Int, Group: Boolean, Open: Int): Boolean
@@ -66,6 +61,36 @@ interface SuplaClientApi : SuplaClientSharedApi {
   fun superUserAuthorizationRequest(email: String, password: String)
 
   fun deviceCalCfgRequest(remoteId: Int, isGroup: Boolean, command: Int, dataType: Int, data: ByteArray?): Boolean
+
+  fun deviceCalCfgCancelAllCommands(deviceId: Int): Boolean
+
+  fun reconnectDevice(deviceId: Int): Boolean
+
+  fun getChannelBasicCfg(channelId: Int): Boolean
+
+  fun setChannelFunction(channelId: Int, function: Int): Boolean
+
+  fun setDfgTransparency(channelId: Int, mask: Short, activeBits: Short): Boolean
+
+  fun thermostatScheduleCfgRequest(remoteId: Int, isGroup: Boolean, config: SuplaThermostatScheduleCfg): Boolean
+
+  fun zwaveConfigModeActive(deviceId: Int?): Boolean
+
+  fun zwaveResetAndClear(deviceId: Int?): Boolean
+
+  fun zwaveAddNode(deviceId: Int?): Boolean
+
+  fun zwaveRemoveNode(deviceId: Int?): Boolean
+
+  fun zwaveGetNodeList(deviceId: Int?): Boolean
+
+  fun zwaveGetAssignedNodeId(channelId: Int): Boolean
+
+  fun zwaveAssignNodeId(channelId: Int, nodeId: Short): Boolean
+
+  fun zwaveGetWakeUpSettings(channelId: Int): Boolean
+
+  fun zwaveSetWakeUpTime(channelId: Int, time: Int): Boolean
 
   fun setChannelCaption(remoteId: Int, caption: String): Boolean
 

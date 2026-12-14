@@ -23,9 +23,9 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkManager
 import dagger.hilt.android.qualifiers.ApplicationContext
-import org.supla.android.core.networking.suplaclient.SuplaClientEvent
 import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
 import org.supla.android.usecases.client.FinishConnectionWorker
+import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent
 import javax.inject.Inject
 import javax.inject.Singleton
 

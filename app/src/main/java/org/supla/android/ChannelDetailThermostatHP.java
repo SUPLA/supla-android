@@ -32,11 +32,11 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
+import org.supla.android.core.networking.suplaclient.SuplaClientApi;
 import org.supla.android.data.source.local.entity.complex.ChannelDataEntity;
 import org.supla.android.db.Channel;
 import org.supla.android.db.ChannelGroup;
 import org.supla.android.lib.SuplaChannelThermostatValue;
-import org.supla.android.lib.SuplaClient;
 import org.supla.android.lib.SuplaConst;
 import org.supla.android.lib.SuplaThermostatScheduleCfg;
 import org.supla.android.listview.DetailLayout;
@@ -625,7 +625,7 @@ public class ChannelDetailThermostatHP extends DetailLayout
   private void sendScheduleValues() {
     cancelDelayTimer1();
 
-    SuplaClient client = getClient();
+    SuplaClientApi client = getClient();
     if (client != null) {
 
       SuplaThermostatScheduleCfg cfg = new SuplaThermostatScheduleCfg();

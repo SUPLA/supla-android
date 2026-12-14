@@ -24,7 +24,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.confirmVerified
 import io.mockk.every
-import io.mockk.impl.annotations.InjectMockKs
 import io.mockk.impl.annotations.MockK
 import io.mockk.just
 import io.mockk.mockk
@@ -32,6 +31,8 @@ import io.mockk.verify
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.core.Single
+import io.reactivex.rxjava3.schedulers.Schedulers
+import io.reactivex.rxjava3.subjects.CompletableSubject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.assertj.core.api.Assertions.assertThat
@@ -40,6 +41,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.supla.android.R
 import org.supla.android.core.MainDispatcherRule
+import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
 import org.supla.android.core.storage.EncryptedPreferences
 import org.supla.android.data.model.settings.ProfileCredentials
 import org.supla.android.data.source.ProfileRepository
@@ -47,6 +49,7 @@ import org.supla.android.data.source.local.entity.ProfileEntity
 import org.supla.android.testhelpers.extensions.mock
 import org.supla.android.testhelpers.extensions.mockWithEmail
 import org.supla.android.tools.SuplaThreading
+import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SaveProfileUseCaseTest {
@@ -69,7 +72,9 @@ class SaveProfileUseCaseTest {
   @MockK
   private lateinit var threading: SuplaThreading
 
-  @InjectMockKs
+  @MockK
+  private lateinit var stateHolder: SuplaClientStateHolder
+
   private lateinit var useCase: SaveProfileUseCase
 
   @Before
@@ -78,6 +83,19 @@ class SaveProfileUseCaseTest {
     every { threading.dispatchers } returns mockk {
       every { io } returns UnconfinedTestDispatcher()
     }
+    every { threading.schedulers.suplaClient } returns Schedulers.trampoline()
+    every { stateHolder.handleEvent(any<SuplaClientEvent.ProfileSwitchStarted>()) } answers {
+      firstArg<SuplaClientEvent.ProfileSwitchStarted>().onReady(null)
+    }
+    every { stateHolder.handleEvent(SuplaClientEvent.ProfileActivated) } just Runs
+    val activateProfileUseCase = ActivateProfileUseCase(
+      profileRepository = profileRepository,
+      suplaCloudConfigHolder = mockk(relaxUnitFun = true),
+      cloudApiTokenProvider = mockk(relaxUnitFun = true),
+      sessionStateHolder = stateHolder,
+      threading = threading
+    )
+    useCase = SaveProfileUseCase(activateProfileUseCase, deleteProfileRelatedDataUseCase, encryptedPreferences, profileRepository, context, threading)
   }
 
   @Test
@@ -98,7 +116,7 @@ class SaveProfileUseCaseTest {
 
     // then
     testObserver.assertComplete()
-    testObserver.assertResult(SaveProfileUseCase.Result(profileId, true))
+    testObserver.assertResult(SaveProfileUseCase.Result(profileId, firstProfileCreated = true))
 
     verify {
       profileRepository.findAllProfiles()
@@ -125,7 +143,7 @@ class SaveProfileUseCaseTest {
 
     // then
     testObserver.assertComplete()
-    testObserver.assertResult(SaveProfileUseCase.Result(profileId, false))
+    testObserver.assertResult(SaveProfileUseCase.Result(profileId))
 
     verify {
       profileRepository.findAllProfiles()
@@ -144,7 +162,7 @@ class SaveProfileUseCaseTest {
     val inputProfile = profile.copy(name = newName)
     val updatedProfile = inputProfile.entity.copy(name = newName)
 
-    every { profileRepository.findAllProfiles() } returns Observable.just(listOf(inputProfile.entity))
+    every { profileRepository.findAllProfiles() } returns Observable.just(listOf(profile.entity))
     every { profileRepository.update(updatedProfile) } returns Completable.complete()
     coEvery { encryptedPreferences.getProfileCredentials(profileId) } returns mockk { every { accessIdPassword } returns "" }
 
@@ -153,17 +171,18 @@ class SaveProfileUseCaseTest {
 
     // then
     testObserver.assertComplete()
-    testObserver.assertResult(SaveProfileUseCase.Result(profileId, false))
+    testObserver.assertResult(SaveProfileUseCase.Result(profileId))
 
     verify {
       profileRepository.findAllProfiles()
       profileRepository.update(updatedProfile)
     }
+    verify(exactly = 0) { stateHolder.handleEvent(any<SuplaClientEvent.ProfileSwitchStarted>()) }
     confirmVerified(profileRepository, deleteProfileRelatedDataUseCase, context)
   }
 
   @Test
-  fun `should update profile with auth data change`() {
+  fun `should wait for disconnect before saving changed login data for the active profile`() {
     // given
     val profileId = 123L
     val newName = "default"
@@ -172,16 +191,35 @@ class SaveProfileUseCaseTest {
     val updatedProfile = inputProfile.entity.copy(name = newName)
 
     every { profileRepository.findAllProfiles() } returns Observable.just(listOf(profile.entity))
-    every { profileRepository.update(updatedProfile) } returns Completable.complete()
-    every { deleteProfileRelatedDataUseCase.invoke(profileId) } returns Completable.complete()
+    val disconnectFinished = CompletableSubject.create()
+    var deletedOldData = false
+    var saved = false
+    every { stateHolder.handleEvent(any<SuplaClientEvent.ProfileSwitchStarted>()) } answers {
+      val onReady = firstArg<SuplaClientEvent.ProfileSwitchStarted>().onReady
+      disconnectFinished.subscribe({ onReady(null) }, { error -> onReady(error) })
+    }
+    every { deleteProfileRelatedDataUseCase(profileId) } returns Completable.fromAction { deletedOldData = true }
+    every { profileRepository.update(updatedProfile) } returns Completable.fromAction {
+      assertThat(deletedOldData).isTrue()
+      saved = true
+    }
     coEvery { encryptedPreferences.getProfileCredentials(profileId) } returns mockk { every { accessIdPassword } returns "" }
 
     // when
     val testObserver = useCase.invoke(inputProfile).test()
 
     // then
+    testObserver.assertNotComplete()
+    assertThat(deletedOldData).isFalse()
+    assertThat(saved).isFalse()
+    verify(exactly = 0) { stateHolder.handleEvent(SuplaClientEvent.ProfileActivated) }
+
+    disconnectFinished.onComplete()
+
+    assertThat(saved).isTrue()
     testObserver.assertComplete()
-    testObserver.assertResult(SaveProfileUseCase.Result(profileId, true))
+    verify(exactly = 1) { stateHolder.handleEvent(SuplaClientEvent.ProfileActivated) }
+    testObserver.assertResult(SaveProfileUseCase.Result(profileId))
 
     verify {
       profileRepository.findAllProfiles()
@@ -213,7 +251,7 @@ class SaveProfileUseCaseTest {
 
     // then
     testObserver.assertComplete()
-    testObserver.assertResult(SaveProfileUseCase.Result(profileId, true))
+    testObserver.assertResult(SaveProfileUseCase.Result(profileId))
 
     verify {
       profileRepository.findAllProfiles()
@@ -254,13 +292,14 @@ class SaveProfileUseCaseTest {
 
     // then
     testObserver.assertComplete()
-    testObserver.assertResult(SaveProfileUseCase.Result(profileId, false))
+    testObserver.assertResult(SaveProfileUseCase.Result(profileId))
 
     verify {
       profileRepository.findAllProfiles()
       profileRepository.update(readyToSaveProfile)
       deleteProfileRelatedDataUseCase.invoke(profileId)
     }
+    verify(exactly = 0) { stateHolder.handleEvent(any<SuplaClientEvent.ProfileSwitchStarted>()) }
     confirmVerified(profileRepository, deleteProfileRelatedDataUseCase, context)
   }
 

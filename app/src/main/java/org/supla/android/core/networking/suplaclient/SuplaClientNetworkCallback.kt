@@ -19,6 +19,7 @@ package org.supla.android.core.networking.suplaclient
 
 import android.net.ConnectivityManager
 import android.net.Network
+import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent
 import javax.inject.Inject
 import javax.inject.Singleton
 

@@ -26,9 +26,9 @@ import android.widget.Button;
 import dagger.hilt.android.AndroidEntryPoint;
 import java.util.Timer;
 import java.util.TimerTask;
+import org.supla.android.core.networking.suplaclient.SuplaClientApi;
 import org.supla.android.db.Channel;
 import org.supla.android.db.ChannelBase;
-import org.supla.android.lib.SuplaClient;
 import org.supla.android.lib.SuplaConst;
 import org.supla.android.listview.DetailLayout;
 import org.supla.core.shared.data.model.function.digiglass.DigiglassValue;
@@ -131,7 +131,7 @@ public class ChannelDetailDigiglass extends DetailLayout
   }
 
   private void sendDgfTransparency(short mask, short active_bits) {
-    SuplaClient client = SuplaApp.getApp().getSuplaClient();
+    SuplaClientApi client = suplaClientProvider.provide();
     if (client != null) {
       refreshHold = System.currentTimeMillis() + REFRESH_HOLD_TIME_MS;
       delayTimerCancel();

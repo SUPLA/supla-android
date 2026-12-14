@@ -35,8 +35,6 @@ import org.supla.android.core.infrastructure.BuildConfigProxy
 import org.supla.android.core.infrastructure.DateProvider
 import org.supla.android.core.infrastructure.ThreadHandler
 import org.supla.android.core.infrastructure.storage.DebugFileLoggingTree
-import org.supla.android.core.networking.suplaclient.SuplaClientEvent
-import org.supla.android.core.networking.suplaclient.SuplaClientState
 import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
 import org.supla.android.core.notifications.NotificationsHelper
 import org.supla.android.core.storage.EncryptedPreferences
@@ -44,6 +42,8 @@ import org.supla.android.data.source.ProfileRepository
 import org.supla.android.db.room.app.AppDatabase
 import org.supla.android.db.room.measurements.MeasurementsDatabase
 import org.supla.android.usecases.icon.LoadUserIconsIntoCacheUseCase
+import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent
+import org.supla.core.shared.data.model.suplaclient.SuplaClientState
 import java.security.InvalidKeyException
 
 class InitializationUseCaseTest {

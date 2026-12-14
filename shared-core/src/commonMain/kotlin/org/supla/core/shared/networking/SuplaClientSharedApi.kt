@@ -17,11 +17,16 @@ package org.supla.core.shared.networking
  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
 
+import org.supla.core.shared.data.model.suplaclient.SuplaClientState
+
 interface SuplaClientSharedProvider {
   fun provide(): SuplaClientSharedApi?
 }
 
 interface SuplaClientSharedApi {
+  fun cancel(reason: SuplaClientState.Reason? = null)
+  fun canceled(): Boolean
+
   fun getRegistrationEnabled()
   fun setRegistrationEnabled(ioDeviceRegTimeSec: Int, clientRegTimeSec: Int): Boolean
 }

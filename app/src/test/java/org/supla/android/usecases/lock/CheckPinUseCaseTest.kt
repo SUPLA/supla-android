@@ -29,13 +29,13 @@ import org.junit.Before
 import org.junit.Test
 import org.supla.android.core.infrastructure.DateProvider
 import org.supla.android.core.infrastructure.ShaHashHelper
-import org.supla.android.core.networking.suplaclient.SuplaClientEvent
 import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
 import org.supla.android.core.storage.EncryptedPreferences
 import org.supla.android.data.model.general.LockScreenScope
 import org.supla.android.data.model.general.LockScreenSettings
 import org.supla.android.data.source.ProfileRepository
 import org.supla.android.features.lockscreen.UnlockAction
+import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent
 
 class CheckPinUseCaseTest {
   @MockK

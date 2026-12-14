@@ -25,7 +25,6 @@ import org.supla.android.lib.ZWaveWakeUpSettings
 import org.supla.core.shared.data.model.suplaclient.SuplaResultCode
 import kotlin.time.Clock
 import kotlin.time.Duration
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
 sealed interface SuplaClientMessage {
@@ -42,7 +41,6 @@ sealed interface SuplaClientMessage {
     val senderName: String?
   ) : SuplaClientMessage
 
-  @OptIn(ExperimentalTime::class)
   data class RegistrationEnabled(
     val clientRegistrationExpirationTimestamp: Long,
     val deviceRegistrationExpirationTimestamp: Long

@@ -19,70 +19,65 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 import android.annotation.SuppressLint
 import android.content.Context
+import androidx.work.ExistingWorkPolicy
+import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.subjects.BehaviorSubject
-import org.supla.android.core.SuplaAppProvider
-import org.supla.android.extensions.subscribeBy
+import org.supla.android.core.infrastructure.WorkManagerProxy
+import org.supla.android.core.networking.suplaclient.workers.InitializationWorker
 import org.supla.android.tools.SuplaThreading
+import org.supla.core.shared.data.model.suplaclient.SuplaAppStateHolder
+import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent
+import org.supla.core.shared.data.model.suplaclient.SuplaClientState
+import org.supla.core.shared.data.model.suplaclient.SuplaSessionPlatform
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-@SuppressLint("CheckResult")
 class SuplaClientStateHolder @Inject constructor(
-  @param:ApplicationContext private val applicationContext: Context,
-  private val suplaAppProvider: SuplaAppProvider,
-  threading: SuplaThreading
+  @param:ApplicationContext private val context: Context,
+  private val clientBuilder: Lazy<SuplaClientBuilder>,
+  private val workManagerProxy: WorkManagerProxy,
+  private val threading: SuplaThreading
 ) {
 
-  private val stateSubject: BehaviorSubject<SuplaClientState> = BehaviorSubject.createDefault(SuplaClientState.Initialization())
+  private val machine: SuplaAppStateHolder = SuplaAppStateHolder(object : SuplaSessionPlatform {
+    override fun publishState(state: SuplaClientState) {
+      Timber.i("SUPLA client state: $state")
+      stateSubject.onNext(state)
+    }
 
-  init {
-    stateSubject
-      .subscribeOn(threading.schedulers.io)
-      .observeOn(threading.schedulers.io)
-      .subscribeBy(
-        onNext = {
-          Timber.i("Supla client state: $it")
+    override fun scheduleInitialization() {
+      workManagerProxy.enqueueUniqueWork(InitializationWorker.NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, InitializationWorker.build())
+    }
 
-          when (it) {
-            is SuplaClientState.Connecting -> {
-              // The connecting state may result as a change from many different states
-              // and we want that in this state always SuplaClient tries to connect
-              // that's why this initialization is added here.
-              suplaAppProvider.provide().SuplaClientInitIfNeed(applicationContext)
-            }
-            else -> {}
-          }
-        }
-      )
-  }
+    override fun buildAndStartClient(password: String?): SuplaClientApi =
+      try {
+        clientBuilder.get().buildAndStart(context, password)
+      } catch (error: LinkageError) {
+        throw IllegalStateException("Could not link the SUPLA client", error)
+      }
+
+    override fun reportClientStartFailure(error: Throwable) {
+      Timber.e(error, "Could not start the SUPLA client")
+    }
+  })
+
+  private val stateSubject = BehaviorSubject.createDefault(machine.state)
 
   fun state(): Observable<SuplaClientState> = stateSubject.hide()
 
   fun stateOrNull(): SuplaClientState? = stateSubject.value
 
-  fun retryInitialization(): Boolean = synchronized(this) {
-    val failure = stateSubject.value as? SuplaClientState.InitializationFailed ?: return@synchronized false
-    stateSubject.onNext(SuplaClientState.Initialization(started = failure.started))
-    true
-  }
+  fun currentClient(): SuplaClientApi? = machine.client as SuplaClientApi?
 
+  @SuppressLint("CheckResult")
   fun handleEvent(event: SuplaClientEvent) {
-    synchronized(this) {
-      handleEventInternally(event)
+    threading.schedulers.suplaClient.scheduleDirect {
+      Timber.i("Got event: $event")
+      machine.handleEvent(event)
     }
-  }
-
-  private fun handleEventInternally(event: SuplaClientEvent) {
-    var message = "Got event: $event"
-    stateSubject.value?.nextState(event)?.let {
-      message += " -> state: $it"
-      stateSubject.onNext(it)
-    }
-
-    Timber.i(message)
   }
 }

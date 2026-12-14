@@ -30,7 +30,6 @@ import android.net.NetworkRequest;
 import android.os.Build.VERSION;
 import android.os.Build.VERSION_CODES;
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.hilt.work.HiltWorkerFactory;
 import androidx.lifecycle.ProcessLifecycleOwner;
@@ -40,9 +39,7 @@ import androidx.work.WorkManager;
 import com.github.mikephil.charting.utils.Utils;
 import dagger.hilt.android.HiltAndroidApp;
 import javax.inject.Inject;
-import org.supla.android.core.SuplaAppApi;
 import org.supla.android.core.infrastructure.storage.ReleaseLoggingTree;
-import org.supla.android.core.networking.suplaclient.SuplaClientBuilder;
 import org.supla.android.core.networking.suplaclient.SuplaClientNetworkCallback;
 import org.supla.android.core.networking.suplaclient.workers.InitializationWorker;
 import org.supla.android.core.observers.AppLifecycleObserver;
@@ -50,7 +47,6 @@ import org.supla.android.core.storage.ApplicationPreferences;
 import org.supla.android.data.ValuesFormatter;
 import org.supla.android.db.room.app.AppDatabase;
 import org.supla.android.lib.AndroidSuplaClientMessageHandler;
-import org.supla.android.lib.SuplaClient;
 import org.supla.android.widget.extended.ExtendedValueWidgetWorker;
 import org.supla.core.shared.data.model.export.NightModeSetting;
 import org.supla.core.shared.infrastructure.messaging.SuplaClientMessage;
@@ -60,15 +56,12 @@ import timber.log.Timber.DebugTree;
 
 @HiltAndroidApp
 public class SuplaApp extends Application
-    implements SuplaClientMessageHandler.Listener, ValuesFormatterProvider, SuplaAppApi {
+    implements SuplaClientMessageHandler.Listener, ValuesFormatterProvider {
 
-  private static final Object _lck1 = new Object();
-  private static SuplaClient _SuplaClient = null;
   private static SuplaApp _SuplaApp = null;
 
   @Inject ValuesFormatter valuesFormatter;
   @Inject AppLifecycleObserver appLifecycleObserver;
-  @Inject SuplaClientBuilder suplaClientBuilder;
   @Inject HiltWorkerFactory workerFactory;
   @Inject AppDatabase appDatabase;
   @Inject UiModeManager modeManager;
@@ -102,47 +95,6 @@ public class SuplaApp extends Application
 
     enqueueInitialization();
     enqueueExtendedValueWidgetUpdates();
-  }
-
-  public SuplaClient SuplaClientInitIfNeed(
-      @NonNull Context context, @Nullable String oneTimePassword) {
-
-    SuplaClient result;
-
-    synchronized (_lck1) {
-      if (_SuplaClient == null || _SuplaClient.canceled()) {
-        _SuplaClient = suplaClientBuilder.build(context, oneTimePassword);
-        _SuplaClient.start();
-      }
-
-      result = _SuplaClient;
-    }
-
-    return result;
-  }
-
-  public SuplaClient SuplaClientInitIfNeed(@NonNull Context context) {
-    return SuplaClientInitIfNeed(context, null);
-  }
-
-  public void OnSuplaClientFinished(SuplaClient sender) {
-
-    synchronized (_lck1) {
-      if (_SuplaClient == sender) {
-        _SuplaClient = null;
-      }
-    }
-  }
-
-  public SuplaClient getSuplaClient() {
-
-    SuplaClient result;
-
-    synchronized (_lck1) {
-      result = _SuplaClient;
-    }
-
-    return result;
   }
 
   @Override

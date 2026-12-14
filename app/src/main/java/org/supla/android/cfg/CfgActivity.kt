@@ -36,8 +36,6 @@ import kotlinx.coroutines.withContext
 import org.supla.android.NavigationActivity.INTENT_SENDER
 import org.supla.android.NavigationActivity.INTENT_SENDER_MAIN
 import org.supla.android.R
-import org.supla.android.SuplaApp
-import org.supla.android.core.networking.suplaclient.SuplaClientEvent
 import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
 import org.supla.android.core.storage.ApplicationPreferences
 import org.supla.android.core.ui.BaseActivity
@@ -49,6 +47,7 @@ import org.supla.android.features.createaccount.CreateAccountFragment
 import org.supla.android.navigator.CfgActivityNavigator
 import org.supla.android.ui.AppBar
 import org.supla.android.usecases.profile.GetProfilesCountUseCase
+import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent
 import javax.inject.Inject
 import kotlin.math.roundToInt
 
@@ -187,7 +186,7 @@ class CfgActivity : BaseActivity() {
       val isAnyAccountRegistered = withContext(Dispatchers.IO) { getProfilesCountUseCase() > 0 }
 
       if (isAnyAccountRegistered) {
-        val client = SuplaApp.getApp().getSuplaClient()
+        val client = suplaClientStateHolder.currentClient()
         if (client == null || !client.registered()) {
           suplaClientStateHolder.handleEvent(SuplaClientEvent.Initialized)
         }

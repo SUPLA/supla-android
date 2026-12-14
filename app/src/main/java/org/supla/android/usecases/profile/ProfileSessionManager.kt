@@ -17,11 +17,14 @@ along with this program; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 
+import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.disposables.CompositeDisposable
+import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
 import org.supla.android.data.source.ProfileRepository
 import org.supla.android.data.source.local.entity.ProfileEntity
 import org.supla.android.extensions.subscribeBy
 import org.supla.android.tools.SuplaThreading
+import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -30,11 +33,22 @@ import javax.inject.Singleton
 class ProfileSessionManager @Inject constructor(
   private val activateProfileUseCase: ActivateProfileUseCase,
   private val deleteProfileUseCase: DeleteProfileUseCase,
+  private val saveProfileUseCase: SaveProfileUseCase,
+  private val stateHolder: SuplaClientStateHolder,
   private val profileRepository: ProfileRepository,
   private val threading: SuplaThreading
 ) {
 
   private val disposables = CompositeDisposable()
+
+  fun saveProfile(profile: ProfileDto): Completable =
+    saveProfileUseCase(profile)
+      .doOnSuccess { result ->
+        if (result.firstProfileCreated) {
+          stateHolder.handleEvent(SuplaClientEvent.FirstProfileCreated)
+        }
+      }
+      .ignoreElement()
 
   fun activateProfile(
     id: Long,
@@ -43,7 +57,6 @@ class ProfileSessionManager @Inject constructor(
     onError: (Throwable) -> Unit = {}
   ) {
     activateProfileUseCase(id, force)
-      .subscribeOn(threading.schedulers.io)
       .observeOn(threading.schedulers.ui)
       .subscribeBy(
         onComplete = onComplete,

@@ -64,6 +64,9 @@ object SuplaCoroutineDispatchers {
 }
 
 object SuplaRxSchedulers {
+  val suplaClient: Scheduler
+    get() = Schedulers.single()
+
   val io: Scheduler
     get() = Schedulers.io()
   val ui: Scheduler

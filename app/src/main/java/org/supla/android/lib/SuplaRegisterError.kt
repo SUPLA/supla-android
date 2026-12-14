@@ -36,8 +36,14 @@ class SuplaRegisterError {
     ResultCode = err?.ResultCode ?: 0
   }
 
-  fun codeToString(authDialog: Boolean = false): LocalizedString {
-    return when (ResultCode) {
+  fun codeToString(authDialog: Boolean = false): LocalizedString = codeToString(ResultCode, authDialog)
+
+  fun codeToString(context: Context): String {
+    return codeToString(false)(context)
+  }
+
+  companion object {
+    fun codeToString(resultCode: Int, authDialog: Boolean): LocalizedString = when (resultCode) {
       SuplaConst.SUPLA_RESULTCODE_TEMPORARILY_UNAVAILABLE -> localizedString(R.string.status_temporarily_unavailable)
       SuplaConst.SUPLA_RESULTCODE_BAD_CREDENTIALS ->
         localizedString(if (authDialog) R.string.incorrect_email_or_password else R.string.status_bad_credentials)
@@ -47,11 +53,7 @@ class SuplaRegisterError {
       SuplaConst.SUPLA_RESULTCODE_REGISTRATION_DISABLED -> localizedString(R.string.status_reg_disabled)
       SuplaConst.SUPLA_RESULTCODE_ACCESSID_NOT_ASSIGNED -> localizedString(R.string.status_access_id_not_assigned)
       SuplaConst.SUPLA_RESULTCODE_ACCESSID_INACTIVE -> localizedString(R.string.status_accessid_inactive)
-      else -> localizedString("%s ($ResultCode)", R.string.status_unknown_err)
+      else -> localizedString("%s ($resultCode)", R.string.status_unknown_err)
     }
-  }
-
-  fun codeToString(context: Context): String {
-    return codeToString(false)(context)
   }
 }

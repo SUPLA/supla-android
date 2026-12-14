@@ -22,6 +22,7 @@ import android.net.wifi.WifiManager
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -32,9 +33,7 @@ import org.supla.android.R
 import org.supla.android.core.infrastructure.CurrentWifiNetworkInfoProvider
 import org.supla.android.core.infrastructure.DateProvider
 import org.supla.android.core.infrastructure.WiFiScanner
-import org.supla.android.core.networking.suplaclient.SuplaClientEvent
 import org.supla.android.core.networking.suplaclient.SuplaClientProvider
-import org.supla.android.core.networking.suplaclient.SuplaClientState
 import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
 import org.supla.android.core.storage.EncryptedPreferences
 import org.supla.android.core.ui.BaseViewModel
@@ -67,7 +66,6 @@ import org.supla.android.ui.dialogs.AuthorizationReason
 import org.supla.android.ui.dialogs.authorize.AuthorizationModelState
 import org.supla.android.ui.dialogs.authorize.BaseAuthorizationViewModelScope
 import org.supla.android.usecases.client.AuthorizeUseCase
-import org.supla.android.usecases.client.DisconnectUseCase
 import org.supla.android.usecases.client.LoginUseCase
 import org.supla.android.usecases.profile.LoadActiveProfileUseCase
 import org.supla.core.shared.data.model.addwizard.EspConfigurationController
@@ -95,6 +93,8 @@ import org.supla.core.shared.data.model.addwizard.EspConfigurationEvent.Registra
 import org.supla.core.shared.data.model.addwizard.EspConfigurationEvent.RegistrationUnknown
 import org.supla.core.shared.data.model.addwizard.EspConfigurationEvent.SetupNeeded
 import org.supla.core.shared.data.model.addwizard.EspConfigurationEvent.Start
+import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent
+import org.supla.core.shared.data.model.suplaclient.SuplaClientState
 import org.supla.core.shared.extensions.forTrue
 import org.supla.core.shared.infrastructure.LocalizedString
 import org.supla.core.shared.infrastructure.localizedString
@@ -120,7 +120,6 @@ class AddWizardViewModel @Inject constructor(
   private val authorizeEspUseCase: AuthorizeEspUseCase,
   private val configureEspUseCase: ConfigureEspUseCase,
   private val findEspSsidUseCase: FindEspSsidUseCase,
-  private val disconnectUseCase: DisconnectUseCase,
   private val dateProvider: DateProvider,
   private val wiFiScanner: WiFiScanner,
   override val suplaClientProvider: SuplaClientProvider,
@@ -137,6 +136,7 @@ class AddWizardViewModel @Inject constructor(
   EspConfigurationController {
 
   private var currentJob: Job? = null
+  private var clientPause: CompletableDeferred<Unit>? = null
   private var networkSelectedManually = false
   private var registrationActivationTime: Long? = null
   private lateinit var configurationStateHolder: AndroidEspConfigurationStateHolder
@@ -202,8 +202,8 @@ class AddWizardViewModel @Inject constructor(
 
   override fun continueAfterManualReconnect() {
     updateState { it.copy(showReconnectDialog = false) }
+    finishClientPause()
     configurationStateHolder.handleEvent(Reconnected)
-    suplaClientStateHolder.handleEvent(SuplaClientEvent.AddWizardFinished)
   }
 
   override fun onNetworkNameChanged(name: String) {
@@ -284,18 +284,16 @@ class AddWizardViewModel @Inject constructor(
         }
       }
       is AddWizardScreen.Message, is AddWizardScreen.PermissionRequired, is AddWizardScreen.Success ->
-        sendEvent(AddWizardViewEvent.Close(suplaClientStateHolder.isNotFinished))
+        close()
     }
   }
 
   override fun onClose() {
-    currentState().screen?.let { step ->
-      if (step !is AddWizardScreen.Configuration || configurationStateHolder.isInactive) {
-        sendEvent(AddWizardViewEvent.Close(suplaClientStateHolder.isNotFinished))
-      }
+    if (currentState().screen is AddWizardScreen.Configuration && !configurationStateHolder.isInactive) {
+      configurationStateHolder.handleEvent(Close)
+    } else {
+      close()
     }
-
-    configurationStateHolder.handleEvent(Close)
   }
 
   override fun onWiFiListDismiss() {
@@ -342,9 +340,12 @@ class AddWizardViewModel @Inject constructor(
   override fun onForceNextClick() {
     networkSelectedManually = true
     updateState { it.copy(scannerDialogState = null) }
-    viewModelScope.launch {
-      withContext(Dispatchers.IO) { disconnectUseCase.invokeSynchronous(SuplaClientState.Reason.AddWizardStarted) }
-      configurationStateHolder.handleEvent(EspConfigurationEvent.NetworkConnected)
+    currentJob = viewModelScope.launch {
+      if (pauseClientForConfiguration()) {
+        configurationStateHolder.handleEvent(EspConfigurationEvent.NetworkConnected)
+      } else {
+        configurationStateHolder.handleEvent(EspConfigurationEvent.NetworkConnectionInternalError)
+      }
     }
   }
 
@@ -443,6 +444,11 @@ class AddWizardViewModel @Inject constructor(
 
   override fun connectToNetwork(ssid: String) {
     currentJob = viewModelScope.launch {
+      if (!pauseClientForConfiguration()) {
+        configurationStateHolder.handleEvent(EspConfigurationEvent.NetworkConnectionInternalError)
+        return@launch
+      }
+
       val result = withContext(Dispatchers.IO) { connectToSsidUseCase.connect(ssid) }
       when (result) {
         ConnectResult.SUCCESS -> configurationStateHolder.handleEvent(EspConfigurationEvent.NetworkConnected)
@@ -517,7 +523,7 @@ class AddWizardViewModel @Inject constructor(
       currentJob = viewModelScope.launch {
         val result = withContext(Dispatchers.IO) { reconnectToInternetUseCase(currentState().networkId) }
 
-        suplaClientStateHolder.handleEvent(SuplaClientEvent.AddWizardFinished)
+        finishClientPause()
         when (result) {
           ConnectResult.SUCCESS -> configurationStateHolder.handleEvent(Reconnected)
           ConnectResult.FAILURE,
@@ -557,7 +563,48 @@ class AddWizardViewModel @Inject constructor(
   }
 
   override fun close() {
+    abandonClientPause()
     sendEvent(AddWizardViewEvent.Close(suplaClientStateHolder.isNotFinished))
+  }
+
+  override fun onCleared() {
+    abandonClientPause()
+    super.onCleared()
+  }
+
+  private suspend fun pauseClientForConfiguration(): Boolean {
+    val pause = clientPause ?: CompletableDeferred<Unit>().also { completion ->
+      clientPause = completion
+      suplaClientStateHolder.handleEvent(
+        SuplaClientEvent.AddWizardStarted { error ->
+          if (error == null) {
+            completion.complete(Unit)
+          } else {
+            Timber.e(error, "Could not stop the SUPLA client for device configuration")
+            completion.completeExceptionally(error)
+          }
+        }
+      )
+    }
+
+    pause.join()
+    if (pause.isCancelled && clientPause === pause) clientPause = null
+    return !pause.isCancelled
+  }
+
+  private fun finishClientPause() {
+    val pause = clientPause ?: return
+    clientPause = null
+    pause.invokeOnCompletion { error ->
+      if (error == null) suplaClientStateHolder.handleEvent(SuplaClientEvent.AddWizardFinished)
+    }
+  }
+
+  private fun abandonClientPause() {
+    if (clientPause == null) return
+    currentJob?.cancel()
+    if (!networkSelectedManually) connectToSsidUseCase.disconnect()
+    finishClientPause()
   }
 
   override fun back() {
@@ -785,6 +832,6 @@ private fun String.isAcceptablePassword(): Boolean {
 
 private val SuplaClientStateHolder.isNotFinished: Boolean
   get() = when (stateOrNull()) {
-    is SuplaClientState.Finished -> false
+    is SuplaClientState.AddingDevice, is SuplaClientState.Finished -> false
     else -> true
   }

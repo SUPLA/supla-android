@@ -17,8 +17,6 @@ package org.supla.android.features.status
  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
 
-import androidx.work.ExistingWorkPolicy
-import androidx.work.OneTimeWorkRequest
 import io.mockk.MockKAnnotations
 import io.mockk.confirmVerified
 import io.mockk.every
@@ -26,8 +24,8 @@ import io.mockk.impl.annotations.InjectMockKs
 import io.mockk.impl.annotations.MockK
 import io.mockk.mockk
 import io.mockk.mockkObject
+import io.mockk.slot
 import io.mockk.verify
-import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.core.Single
 import org.assertj.core.api.Assertions.assertThat
@@ -38,14 +36,10 @@ import org.junit.Test
 import org.supla.android.R
 import org.supla.android.core.BaseViewModelTest
 import org.supla.android.core.MainDispatcherRule
-import org.supla.android.core.infrastructure.WorkManagerProxy
 import org.supla.android.core.networking.suplaclient.LocalNetworkPermission
 import org.supla.android.core.networking.suplaclient.SuplaClientApi
-import org.supla.android.core.networking.suplaclient.SuplaClientEvent
 import org.supla.android.core.networking.suplaclient.SuplaClientProvider
-import org.supla.android.core.networking.suplaclient.SuplaClientState
 import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
-import org.supla.android.core.networking.suplaclient.workers.InitializationWorker
 import org.supla.android.core.permissions.PermissionsHelper
 import org.supla.android.data.source.ProfileRepository
 import org.supla.android.data.source.local.entity.ProfileEntity
@@ -55,8 +49,9 @@ import org.supla.android.lib.SuplaRegisterError
 import org.supla.android.tools.SuplaThreading
 import org.supla.android.ui.dialogs.AuthorizationDialogState
 import org.supla.android.usecases.client.AuthorizeUseCase
-import org.supla.android.usecases.client.DisconnectUseCase
 import org.supla.android.usecases.client.LoginUseCase
+import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent
+import org.supla.core.shared.data.model.suplaclient.SuplaClientState
 import org.supla.core.shared.infrastructure.localizedString
 
 class StatusViewModelTest : BaseViewModelTest<StatusViewState, StatusViewEvent, StatusViewModel>(
@@ -70,13 +65,7 @@ class StatusViewModelTest : BaseViewModelTest<StatusViewState, StatusViewEvent, 
   private lateinit var suplaClientStateHolder: SuplaClientStateHolder
 
   @MockK
-  private lateinit var disconnectUseCase: DisconnectUseCase
-
-  @MockK
   private lateinit var permissionsHelper: PermissionsHelper
-
-  @MockK
-  private lateinit var workManagerProxy: WorkManagerProxy
 
   @MockK
   private lateinit var suplaClientProvider: SuplaClientProvider
@@ -120,7 +109,7 @@ class StatusViewModelTest : BaseViewModelTest<StatusViewState, StatusViewEvent, 
     // given
     val registerError = SuplaRegisterError()
     registerError.ResultCode = SUPLA_RESULTCODE_REGISTRATION_DISABLED
-    val error = SuplaClientState.Reason.RegisterError(registerError)
+    val error = SuplaClientState.Reason.RegisterError(registerError.ResultCode)
     val finishedWithAuthNeeded = SuplaClientState.Finished(error)
     every { suplaClientStateHolder.state() } returns Observable.just(finishedWithAuthNeeded)
 
@@ -158,7 +147,7 @@ class StatusViewModelTest : BaseViewModelTest<StatusViewState, StatusViewEvent, 
     // given
     val registerError = SuplaRegisterError()
     registerError.ResultCode = SUPLA_RESULTCODE_BAD_CREDENTIALS
-    val error = SuplaClientState.Reason.RegisterError(registerError)
+    val error = SuplaClientState.Reason.RegisterError(registerError.ResultCode)
     val finishedWithAuthNeeded = SuplaClientState.Finished(error)
     every { suplaClientStateHolder.state() } returns Observable.just(finishedWithAuthNeeded)
 
@@ -234,12 +223,15 @@ class StatusViewModelTest : BaseViewModelTest<StatusViewState, StatusViewEvent, 
   @Test
   fun `should disconnect and open profiles when connecting`() {
     // given
-    every { disconnectUseCase.invoke() } returns Completable.complete()
+    val request = slot<SuplaClientEvent.DisconnectRequested>()
+    every { suplaClientStateHolder.handleEvent(capture(request)) } answers {}
 
     // when
     viewModel.onCancelAndGoToProfilesClick()
 
     // then
+    assertThat(events).isEmpty()
+    request.captured.onReady(null)
     assertThat(events).containsExactly(StatusViewEvent.NavigateToProfiles)
     assertThat(states).isEmpty()
   }
@@ -247,35 +239,22 @@ class StatusViewModelTest : BaseViewModelTest<StatusViewState, StatusViewEvent, 
   @Test
   fun `should try again`() {
     // given
-    every { suplaClientStateHolder.stateOrNull() } returns SuplaClientState.Finished()
-    every { suplaClientStateHolder.handleEvent(SuplaClientEvent.Initialized) } answers {}
+    every { suplaClientStateHolder.handleEvent(SuplaClientEvent.RetryRequested) } answers {}
 
     // when
     viewModel.onTryAgain()
 
     // then
-    verify {
-      suplaClientStateHolder.stateOrNull()
-      suplaClientStateHolder.handleEvent(SuplaClientEvent.Initialized)
-    }
+    verify { suplaClientStateHolder.handleEvent(SuplaClientEvent.RetryRequested) }
     confirmVerified(suplaClientStateHolder)
   }
 
   @Test
-  fun `should retry initialization instead of reconnecting when lock settings are unavailable`() {
-    val failure = SuplaClientState.InitializationFailed(started = true)
-    val workRequest: OneTimeWorkRequest = mockk()
+  fun `should show initialization error when lock settings are unavailable`() {
+    val failure = SuplaClientState.InitializationFailed
     every { suplaClientStateHolder.state() } returns Observable.just(failure)
-    every { suplaClientStateHolder.stateOrNull() } returnsMany listOf(failure, SuplaClientState.Initialization(started = true))
-    every { suplaClientStateHolder.retryInitialization() } returns true
-    every { workManagerProxy.enqueueUniqueWork(InitializationWorker.NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, workRequest) } answers {}
 
-    mockkObject(InitializationWorker) {
-      every { InitializationWorker.build() } returns workRequest
-      viewModel.onStart()
-      viewModel.onTryAgain()
-      viewModel.onTryAgain()
-    }
+    viewModel.onStart()
 
     assertThat(states).containsExactly(
       StatusViewState(
@@ -284,11 +263,6 @@ class StatusViewModelTest : BaseViewModelTest<StatusViewState, StatusViewEvent, 
       )
     )
     assertThat(events).isEmpty()
-    verify(exactly = 1) {
-      suplaClientStateHolder.retryInitialization()
-      workManagerProxy.enqueueUniqueWork(InitializationWorker.NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, workRequest)
-    }
-    verify(exactly = 0) { suplaClientStateHolder.handleEvent(any()) }
   }
 
   @Test
@@ -307,37 +281,26 @@ class StatusViewModelTest : BaseViewModelTest<StatusViewState, StatusViewEvent, 
   }
 
   @Test
-  fun `should restart a blocked connection after permission is granted`() {
-    every { suplaClientStateHolder.stateOrNull() } returns
-      SuplaClientState.Finished(SuplaClientState.Reason.LocalNetworkPermissionNeeded)
-    every { suplaClientStateHolder.handleEvent(SuplaClientEvent.Initialized) } answers {}
+  fun `should report when local network permission is granted`() {
+    every { suplaClientStateHolder.handleEvent(SuplaClientEvent.LocalNetworkPermissionGranted) } answers {}
 
     viewModel.onLocalNetworkPermissionGranted()
 
-    verify(exactly = 1) { suplaClientStateHolder.handleEvent(SuplaClientEvent.Initialized) }
-  }
-
-  @Test
-  fun `should not restart a connection that is already running`() {
-    every { suplaClientStateHolder.stateOrNull() } returns SuplaClientState.Connecting()
-
-    viewModel.onLocalNetworkPermissionGranted()
-
-    verify(exactly = 0) { suplaClientStateHolder.handleEvent(any()) }
+    verify(exactly = 1) { suplaClientStateHolder.handleEvent(SuplaClientEvent.LocalNetworkPermissionGranted) }
   }
 
   @Test
   fun `should restart a blocked connection after permission is granted in settings`() {
     every { suplaClientStateHolder.stateOrNull() } returns
       SuplaClientState.Finished(SuplaClientState.Reason.LocalNetworkPermissionNeeded)
-    every { suplaClientStateHolder.handleEvent(SuplaClientEvent.Initialized) } answers {}
+    every { suplaClientStateHolder.handleEvent(SuplaClientEvent.LocalNetworkPermissionGranted) } answers {}
 
     mockkObject(LocalNetworkPermission) {
       every { LocalNetworkPermission.status(permissionsHelper) } returns LocalNetworkPermission.Status.Granted
       viewModel.onResume()
     }
 
-    verify(exactly = 1) { suplaClientStateHolder.handleEvent(SuplaClientEvent.Initialized) }
+    verify(exactly = 1) { suplaClientStateHolder.handleEvent(SuplaClientEvent.LocalNetworkPermissionGranted) }
   }
 
   @Test
@@ -350,6 +313,6 @@ class StatusViewModelTest : BaseViewModelTest<StatusViewState, StatusViewEvent, 
       viewModel.onResume()
     }
 
-    verify(exactly = 0) { suplaClientStateHolder.handleEvent(any()) }
+    verify(exactly = 0) { suplaClientStateHolder.handleEvent(any<SuplaClientEvent>()) }
   }
 }

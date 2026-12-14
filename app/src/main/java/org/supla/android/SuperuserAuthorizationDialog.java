@@ -38,12 +38,14 @@ import dagger.hilt.android.EntryPointAccessors;
 import dagger.hilt.android.internal.managers.ViewComponentManager;
 import java.util.Timer;
 import java.util.TimerTask;
+import org.supla.android.core.networking.suplaclient.SuplaClientApi;
+import org.supla.android.core.networking.suplaclient.SuplaClientProvider;
 import org.supla.android.core.shared.LocalizedStringExtensionsKt;
 import org.supla.android.data.source.ProfileRepository;
 import org.supla.android.data.source.local.entity.ProfileEntity;
 import org.supla.android.di.entrypoints.ProfileRepositoryEntryPoint;
+import org.supla.android.di.entrypoints.SuplaClientProviderEntryPoint;
 import org.supla.android.lib.AndroidSuplaClientMessageHandler;
-import org.supla.android.lib.SuplaClient;
 import org.supla.android.lib.SuplaConst;
 import org.supla.core.shared.data.model.suplaclient.SuplaResultCode;
 import org.supla.core.shared.infrastructure.messaging.SuplaClientMessage;
@@ -61,6 +63,7 @@ public class SuperuserAuthorizationDialog
         TextWatcher {
 
   private final Context context;
+  private final SuplaClientProvider suplaClientProvider;
   private AlertDialog dialog;
   private final Button btnCancel;
   private final Button btnOK;
@@ -77,6 +80,10 @@ public class SuperuserAuthorizationDialog
 
   SuperuserAuthorizationDialog(Context context) {
     this.context = context;
+    suplaClientProvider =
+        EntryPointAccessors.fromApplication(
+                context.getApplicationContext(), SuplaClientProviderEntryPoint.class)
+            .provideSuplaClientProvider();
     builder = new AlertDialog.Builder(context);
     LayoutInflater inflater =
         (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
@@ -151,7 +158,7 @@ public class SuperuserAuthorizationDialog
   }
 
   boolean isClientRegistered() {
-    SuplaClient client = SuplaApp.getApp().getSuplaClient();
+    SuplaClientApi client = suplaClientProvider.provide();
     return client != null && client.registered();
   }
 
@@ -170,7 +177,7 @@ public class SuperuserAuthorizationDialog
 
     if (isClientRegistered()) {
       edEmail.setEnabled(true);
-      SuplaClient client = SuplaApp.getApp().getSuplaClient();
+      SuplaClientApi client = suplaClientProvider.provide();
       if (client != null && client.isSuperUserAuthorized()) {
         if (onAuthorizarionResultListener != null) {
           onAuthorizarionResultListener.onSuperuserOnAuthorizarionResult(
@@ -213,6 +220,12 @@ public class SuperuserAuthorizationDialog
       }
 
     } else if (view == btnOK) {
+      SuplaClientApi client = suplaClientProvider.provide();
+      if (client == null || !client.registered()) {
+        close();
+        return;
+      }
+
       edPassword.setEnabled(false);
       btnOK.setVisibility(View.GONE);
       progressBar.setVisibility(View.VISIBLE);
@@ -247,17 +260,8 @@ public class SuperuserAuthorizationDialog
           10000,
           1000);
 
-      SuplaClient client = null;
-
-      if (!isClientRegistered()) {
-        SuplaApp.getApp().SuplaClientInitIfNeed(context, edPassword.getText().toString());
-      } else {
-        client = SuplaApp.getApp().getSuplaClient();
-        if (client != null) {
-          client.superUserAuthorizationRequest(
-              edEmail.getText().toString(), edPassword.getText().toString());
-        }
-      }
+      client.superUserAuthorizationRequest(
+          edEmail.getText().toString(), edPassword.getText().toString());
     }
   }
 

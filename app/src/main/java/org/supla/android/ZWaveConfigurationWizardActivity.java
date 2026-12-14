@@ -42,12 +42,13 @@ import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
 import javax.inject.Inject;
+import org.supla.android.core.networking.suplaclient.SuplaClientApi;
+import org.supla.android.core.networking.suplaclient.SuplaClientProvider;
 import org.supla.android.core.shared.SuplaChannelBasicCfgExtensionsKt;
 import org.supla.android.core.shared.ZWaveNodeExtensionsKt;
 import org.supla.android.data.source.ChannelRepository;
 import org.supla.android.db.Channel;
 import org.supla.android.lib.SuplaChannelBasicCfg;
-import org.supla.android.lib.SuplaClient;
 import org.supla.android.lib.SuplaConst;
 import org.supla.android.lib.ZWaveNode;
 import org.supla.android.lib.ZWaveWakeUpSettings;
@@ -123,6 +124,7 @@ public class ZWaveConfigurationWizardActivity extends WizardActivity
   private Button mBtnWakeUpSettings;
 
   @Inject ChannelRepository channelRepository;
+  @Inject SuplaClientProvider suplaClientProvider;
 
   @Override
   @SuppressLint("SourceLockedOrientationActivity")
@@ -239,7 +241,7 @@ public class ZWaveConfigurationWizardActivity extends WizardActivity
     }
 
     wathdogActivate(GET_BASIC_CFG_TIMEOUT_SEC, R.string.zwave_error_get_basic_cfg_timeout, false);
-    SuplaClient client = SuplaApp.getApp().getSuplaClient();
+    SuplaClientApi client = suplaClientProvider.provide();
     if (client != null) {
       client.getChannelBasicCfg(channelId);
     }
@@ -430,7 +432,7 @@ public class ZWaveConfigurationWizardActivity extends WizardActivity
                   }
 
                   if (getVisiblePageId() != PAGE_SELECT_CHANNEL && getDevivceId() > 0) {
-                    SuplaClient client = SuplaApp.getApp().getSuplaClient();
+                    SuplaClientApi client = suplaClientProvider.provide();
                     if (client != null) {
                       client.zwaveConfigModeActive(getDevivceId());
                     }
@@ -629,7 +631,7 @@ public class ZWaveConfigurationWizardActivity extends WizardActivity
       return;
     }
 
-    SuplaClient client = SuplaApp.getApp().getSuplaClient();
+    SuplaClientApi client = suplaClientProvider.provide();
     if (client != null) {
       client.deviceCalCfgCancelAllCommands(getDevivceId());
     }
@@ -645,7 +647,7 @@ public class ZWaveConfigurationWizardActivity extends WizardActivity
         RESET_TIMEOUT_SEC,
         R.string.zwave_waiting_for_reset_timeout);
 
-    SuplaClient client = SuplaApp.getApp().getSuplaClient();
+    SuplaClientApi client = suplaClientProvider.provide();
     if (client != null) {
       client.zwaveResetAndClear(getDevivceId());
     }
@@ -662,7 +664,7 @@ public class ZWaveConfigurationWizardActivity extends WizardActivity
         ADD_NODE_BUTTON_PRESS_TIMEOUT_SEC,
         R.string.zwave_button_press_timeout);
 
-    SuplaClient client = SuplaApp.getApp().getSuplaClient();
+    SuplaClientApi client = suplaClientProvider.provide();
     if (client != null) {
       client.zwaveAddNode(getDevivceId());
     }
@@ -678,7 +680,7 @@ public class ZWaveConfigurationWizardActivity extends WizardActivity
         REMOVE_NODE_TIMEOUT_SEC,
         R.string.zwave_remove_device_timeout);
 
-    SuplaClient client = SuplaApp.getApp().getSuplaClient();
+    SuplaClientApi client = suplaClientProvider.provide();
     if (client != null) {
       client.zwaveRemoveNode(getDevivceId());
     }
@@ -700,7 +702,7 @@ public class ZWaveConfigurationWizardActivity extends WizardActivity
           true);
     }
 
-    SuplaClient client = SuplaApp.getApp().getSuplaClient();
+    SuplaClientApi client = suplaClientProvider.provide();
     if (client != null) {
       client.zwaveGetAssignedNodeId(getChannelId());
     }
@@ -755,7 +757,7 @@ public class ZWaveConfigurationWizardActivity extends WizardActivity
       mNodeList.clear();
       zwaveGetNodeList();
     } else if (v == mBtnWakeUpSettings) {
-      wakeupSettingsDialog = new ZWaveWakeupSettingsDialog(this);
+      wakeupSettingsDialog = new ZWaveWakeupSettingsDialog(this, suplaClientProvider);
       wakeupSettingsDialog.show(getChannelId());
     }
   }
@@ -879,7 +881,7 @@ public class ZWaveConfigurationWizardActivity extends WizardActivity
     } else {
       wathdogActivate(
           SET_CHANNEL_FUNCTION_TIMEOUT_SEC, R.string.zwave_error_set_function_timeout, false);
-      SuplaClient client = SuplaApp.getApp().getSuplaClient();
+      SuplaClientApi client = suplaClientProvider.provide();
       if (client != null) {
         client.setChannelFunction(getChannelId(), mFuncList.get(position));
       }
@@ -900,7 +902,7 @@ public class ZWaveConfigurationWizardActivity extends WizardActivity
     } else {
       wathdogActivate(
           SET_CHANNEL_CAPTION_TIMEOUT_SEC, R.string.zwave_error_set_caption_timeout, false);
-      SuplaClient client = SuplaApp.getApp().getSuplaClient();
+      SuplaClientApi client = suplaClientProvider.provide();
       if (client != null) {
         client.setChannelCaption(getChannelId(), mEtCaption.getText().toString());
       }
@@ -930,7 +932,7 @@ public class ZWaveConfigurationWizardActivity extends WizardActivity
     short selectedNodeId = getSelectedNodeId();
 
     if (selectedNodeId != mAssignedNodeId) {
-      SuplaClient client = SuplaApp.getApp().getSuplaClient();
+      SuplaClientApi client = suplaClientProvider.provide();
       if (client != null) {
         client.zwaveAssignNodeId(getChannelId(), selectedNodeId);
       }
@@ -984,7 +986,7 @@ public class ZWaveConfigurationWizardActivity extends WizardActivity
     configModeNotificationTimerDeactivate();
 
     if (!mDevicesToRestart.isEmpty()) {
-      SuplaClient client = SuplaApp.getApp().getSuplaClient();
+      SuplaClientApi client = suplaClientProvider.provide();
       if (client != null) {
         while (!mDevicesToRestart.isEmpty()) {
           client.reconnectDevice(mDevicesToRestart.get(0));
@@ -1150,7 +1152,7 @@ public class ZWaveConfigurationWizardActivity extends WizardActivity
     if (mNodeList.isEmpty()) {
       wathdogActivate(GET_NODE_LIST_TIMEOUT_SEC, R.string.zwave_error_get_node_list_timeout, true);
 
-      SuplaClient client = SuplaApp.getApp().getSuplaClient();
+      SuplaClientApi client = suplaClientProvider.provide();
       if (client != null) {
         client.zwaveGetNodeList(getDevivceId());
       }
