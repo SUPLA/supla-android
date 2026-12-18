@@ -54,7 +54,7 @@ class DeleteAccountWebFragment : WebContentFragment<DeleteAccountWebViewState, D
         navigator.replaceTop(MainRoute.FirstProfile)
       }
     }
-    requireActivity().onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
+    requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, onBackPressedCallback)
   }
 
   override fun handleEvents(event: DeleteAccountWebViewEvent) {
