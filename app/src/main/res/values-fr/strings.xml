@@ -909,4 +909,22 @@
   <string name="relay_schedule_program_first_duration">Première durée (%1$s)</string>
   <string name="relay_schedule_program_second_duration">Deuxième durée (%1$s)</string>
   <string name="channel_current_state_left">Temps restant : %1$s (%2$d s)</string>
+  <string name="binary_sensor_state_opened">ouvert</string>
+  <string name="binary_sensor_state_closed">fermé</string>
+  <string name="binary_sensor_state_flood_detected">inondation détectée</string>
+  <string name="binary_sensor_state_no_flood">aucune inondation</string>
+  <string name="binary_sensor_state_no_motion">aucun mouvement</string>
+  <string name="binary_sensor_state_motion_detected">mouvement détecté</string>
+  <string name="binary_sensor_state_threat_detected">danger détecté</string>
+  <string name="binary_sensor_state_no_alarm">aucune alarme</string>
+  <string name="binary_sensor_state_armed">armé</string>
+  <string name="binary_sensor_state_disarmed">désarmé</string>
+  <string name="binary_sensor_state_mail_present">courrier présent</string>
+  <string name="binary_sensor_state_no_mail">aucun courrier</string>
+  <string name="binary_sensor_state_card_present">carte présente</string>
+  <string name="binary_sensor_state_no_card">aucune carte</string>
+  <string name="binary_sensor_state_level_reached">niveau atteint</string>
+  <string name="binary_sensor_state_level_not_reached">niveau non atteint</string>
+  <string name="binary_sensor_state_active">actif</string>
+  <string name="binary_sensor_state_inactive">inactif</string>
 </resources>

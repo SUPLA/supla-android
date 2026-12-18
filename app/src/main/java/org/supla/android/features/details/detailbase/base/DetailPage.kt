@@ -89,6 +89,9 @@ enum class DetailPage(
   GATE_GENERAL(DetailBottomItem.GENERAL),
   GATE_SCHEDULE(DetailBottomItem.SCHEDULE),
 
+  // Binary sensor
+  BINARY_SENSOR_GENERAL(DetailBottomItem.GENERAL),
+
   // Action trigger
   ACTION_TRIGGER_GENERAL(DetailBottomItem.GENERAL),
   ACTION_TRIGGER_SCHEDULE(DetailBottomItem.SCHEDULE),

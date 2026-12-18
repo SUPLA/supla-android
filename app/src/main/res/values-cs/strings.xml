@@ -906,4 +906,22 @@
   <string name="relay_schedule_program_first_duration">První doba trvání (%1$s)</string>
   <string name="relay_schedule_program_second_duration">Druhá doba trvání (%1$s)</string>
   <string name="channel_current_state_left">Zbývá: %1$s (%2$d s)</string>
+  <string name="binary_sensor_state_opened">otevřeno</string>
+  <string name="binary_sensor_state_closed">zavřeno</string>
+  <string name="binary_sensor_state_flood_detected">zjištěno zaplavení</string>
+  <string name="binary_sensor_state_no_flood">bez zaplavení</string>
+  <string name="binary_sensor_state_no_motion">bez pohybu</string>
+  <string name="binary_sensor_state_motion_detected">zjištěn pohyb</string>
+  <string name="binary_sensor_state_threat_detected">zjištěno nebezpečí</string>
+  <string name="binary_sensor_state_no_alarm">bez alarmu</string>
+  <string name="binary_sensor_state_armed">zabezpečeno</string>
+  <string name="binary_sensor_state_disarmed">zabezpečení vypnuto</string>
+  <string name="binary_sensor_state_mail_present">pošta přítomna</string>
+  <string name="binary_sensor_state_no_mail">bez pošty</string>
+  <string name="binary_sensor_state_card_present">karta přítomna</string>
+  <string name="binary_sensor_state_no_card">bez karty</string>
+  <string name="binary_sensor_state_level_reached">úroveň dosažena</string>
+  <string name="binary_sensor_state_level_not_reached">úroveň nedosažena</string>
+  <string name="binary_sensor_state_active">aktivní</string>
+  <string name="binary_sensor_state_inactive">neaktivní</string>
 </resources>

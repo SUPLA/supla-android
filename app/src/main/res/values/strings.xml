@@ -1037,4 +1037,22 @@
   <string name="details_buttons">Buttons</string>
   <string name="action_trigger_temporary_unlocked">temporary unlocked</string>
   <string name="channel_current_state_left">Left: %1$s (%2$d s)</string>
+  <string name="binary_sensor_state_opened">opened</string>
+  <string name="binary_sensor_state_closed">closed</string>
+  <string name="binary_sensor_state_flood_detected">flood detected</string>
+  <string name="binary_sensor_state_no_flood">no flooding</string>
+  <string name="binary_sensor_state_no_motion">no motion</string>
+  <string name="binary_sensor_state_motion_detected">motion detected</string>
+  <string name="binary_sensor_state_threat_detected">threat detected</string>
+  <string name="binary_sensor_state_no_alarm">no alarm</string>
+  <string name="binary_sensor_state_armed">armed</string>
+  <string name="binary_sensor_state_disarmed">disarmed</string>
+  <string name="binary_sensor_state_mail_present">mail present</string>
+  <string name="binary_sensor_state_no_mail">no mail</string>
+  <string name="binary_sensor_state_card_present">card present</string>
+  <string name="binary_sensor_state_no_card">no card</string>
+  <string name="binary_sensor_state_level_reached">level reached</string>
+  <string name="binary_sensor_state_level_not_reached">level not reached</string>
+  <string name="binary_sensor_state_active">active</string>
+  <string name="binary_sensor_state_inactive">inactive</string>
 </resources>

@@ -903,4 +903,22 @@
   <string name="relay_schedule_program_first_duration">Pirmoji trukmė (%1$s)</string>
   <string name="relay_schedule_program_second_duration">Antroji trukmė (%1$s)</string>
   <string name="channel_current_state_left">Liko: %1$s (%2$d sek.)</string>
+  <string name="binary_sensor_state_opened">atidaryta</string>
+  <string name="binary_sensor_state_closed">uždaryta</string>
+  <string name="binary_sensor_state_flood_detected">aptiktas užtvindymas</string>
+  <string name="binary_sensor_state_no_flood">užtvindymo nėra</string>
+  <string name="binary_sensor_state_no_motion">judesio nėra</string>
+  <string name="binary_sensor_state_motion_detected">aptiktas judesys</string>
+  <string name="binary_sensor_state_threat_detected">aptiktas pavojus</string>
+  <string name="binary_sensor_state_no_alarm">pavojaus signalo nėra</string>
+  <string name="binary_sensor_state_armed">įjungta apsauga</string>
+  <string name="binary_sensor_state_disarmed">apsauga išjungta</string>
+  <string name="binary_sensor_state_mail_present">paštas yra</string>
+  <string name="binary_sensor_state_no_mail">pašto nėra</string>
+  <string name="binary_sensor_state_card_present">kortelė yra</string>
+  <string name="binary_sensor_state_no_card">kortelės nėra</string>
+  <string name="binary_sensor_state_level_reached">lygis pasiektas</string>
+  <string name="binary_sensor_state_level_not_reached">lygis nepasiektas</string>
+  <string name="binary_sensor_state_active">aktyvus</string>
+  <string name="binary_sensor_state_inactive">neaktyvus</string>
 </resources>

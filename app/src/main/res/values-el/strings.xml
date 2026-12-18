@@ -918,4 +918,22 @@
   <string name="relay_schedule_program_first_duration">Πρώτη διάρκεια (%1$s)</string>
   <string name="relay_schedule_program_second_duration">Δεύτερη διάρκεια (%1$s)</string>
   <string name="channel_current_state_left">Απομένει: %1$s (%2$d δευτ.)</string>
+  <string name="binary_sensor_state_opened">ανοιχτό</string>
+  <string name="binary_sensor_state_closed">κλειστό</string>
+  <string name="binary_sensor_state_flood_detected">εντοπίστηκε πλημμύρα</string>
+  <string name="binary_sensor_state_no_flood">δεν υπάρχει πλημμύρα</string>
+  <string name="binary_sensor_state_no_motion">χωρίς κίνηση</string>
+  <string name="binary_sensor_state_motion_detected">εντοπίστηκε κίνηση</string>
+  <string name="binary_sensor_state_threat_detected">εντοπίστηκε κίνδυνος</string>
+  <string name="binary_sensor_state_no_alarm">χωρίς συναγερμό</string>
+  <string name="binary_sensor_state_armed">οπλισμένο</string>
+  <string name="binary_sensor_state_disarmed">αφοπλισμένο</string>
+  <string name="binary_sensor_state_mail_present">υπάρχει αλληλογραφία</string>
+  <string name="binary_sensor_state_no_mail">δεν υπάρχει αλληλογραφία</string>
+  <string name="binary_sensor_state_card_present">υπάρχει κάρτα</string>
+  <string name="binary_sensor_state_no_card">δεν υπάρχει κάρτα</string>
+  <string name="binary_sensor_state_level_reached">επιτεύχθηκε το επίπεδο</string>
+  <string name="binary_sensor_state_level_not_reached">δεν επιτεύχθηκε το επίπεδο</string>
+  <string name="binary_sensor_state_active">ενεργό</string>
+  <string name="binary_sensor_state_inactive">ανενεργό</string>
 </resources>

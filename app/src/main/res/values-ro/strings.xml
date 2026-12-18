@@ -926,4 +926,22 @@
   <string name="relay_schedule_program_first_duration">Prima durată (%1$s)</string>
   <string name="relay_schedule_program_second_duration">A doua durată (%1$s)</string>
   <string name="channel_current_state_left">Timp rămas: %1$s (%2$d s)</string>
+  <string name="binary_sensor_state_opened">deschis</string>
+  <string name="binary_sensor_state_closed">închis</string>
+  <string name="binary_sensor_state_flood_detected">inundație detectată</string>
+  <string name="binary_sensor_state_no_flood">fără inundație</string>
+  <string name="binary_sensor_state_no_motion">fără mișcare</string>
+  <string name="binary_sensor_state_motion_detected">mișcare detectată</string>
+  <string name="binary_sensor_state_threat_detected">pericol detectat</string>
+  <string name="binary_sensor_state_no_alarm">fără alarmă</string>
+  <string name="binary_sensor_state_armed">armat</string>
+  <string name="binary_sensor_state_disarmed">dezarmat</string>
+  <string name="binary_sensor_state_mail_present">corespondență prezentă</string>
+  <string name="binary_sensor_state_no_mail">fără corespondență</string>
+  <string name="binary_sensor_state_card_present">card prezent</string>
+  <string name="binary_sensor_state_no_card">fără card</string>
+  <string name="binary_sensor_state_level_reached">nivel atins</string>
+  <string name="binary_sensor_state_level_not_reached">nivel neatins</string>
+  <string name="binary_sensor_state_active">activ</string>
+  <string name="binary_sensor_state_inactive">inactiv</string>
 </resources>

@@ -37,6 +37,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import org.supla.android.features.details.actiontrigger.general.ActionTriggerGeneralScreen
 import org.supla.android.features.details.actiontrigger.list.ActionTriggerListScreen
 import org.supla.android.features.details.actiontrigger.schedule.ActionTriggerScheduleScreen
+import org.supla.android.features.details.binarysensordetail.general.BinarySensorGeneralScreen
 import org.supla.android.features.details.containerdetail.general.ContainerGeneralScreen
 import org.supla.android.features.details.electricitymeterdetail.general.ElectricityMeterGeneralScreen
 import org.supla.android.features.details.electricitymeterdetail.history.ElectricityMeterHistoryScreen
@@ -259,6 +260,7 @@ private fun Content(item: ItemBundle, page: DetailPage) =
     DetailPage.VALVE_GENERAL -> ValveGeneralScreen(item)
     DetailPage.GATE_GENERAL -> GateGeneralScreen(item)
     DetailPage.GATE_SCHEDULE -> GateScheduleScreen(item)
+    DetailPage.BINARY_SENSOR_GENERAL -> BinarySensorGeneralScreen(item)
     DetailPage.ACTION_TRIGGER_GENERAL -> ActionTriggerGeneralScreen(item)
     DetailPage.ACTION_TRIGGER_SCHEDULE -> ActionTriggerScheduleScreen(item)
     DetailPage.ACTION_TRIGGER_LIST -> ActionTriggerListScreen(item)

@@ -921,4 +921,22 @@
   <string name="relay_schedule_program_first_duration">Første varighet (%1$s)</string>
   <string name="relay_schedule_program_second_duration">Andre varighet (%1$s)</string>
   <string name="channel_current_state_left">Gjenstår: %1$s (%2$d s)</string>
+  <string name="binary_sensor_state_opened">åpen</string>
+  <string name="binary_sensor_state_closed">lukket</string>
+  <string name="binary_sensor_state_flood_detected">oversvømmelse oppdaget</string>
+  <string name="binary_sensor_state_no_flood">ingen oversvømmelse</string>
+  <string name="binary_sensor_state_no_motion">ingen bevegelse</string>
+  <string name="binary_sensor_state_motion_detected">bevegelse oppdaget</string>
+  <string name="binary_sensor_state_threat_detected">fare oppdaget</string>
+  <string name="binary_sensor_state_no_alarm">ingen alarm</string>
+  <string name="binary_sensor_state_armed">tilkoblet</string>
+  <string name="binary_sensor_state_disarmed">frakoblet</string>
+  <string name="binary_sensor_state_mail_present">post til stede</string>
+  <string name="binary_sensor_state_no_mail">ingen post</string>
+  <string name="binary_sensor_state_card_present">kort til stede</string>
+  <string name="binary_sensor_state_no_card">ikke noe kort</string>
+  <string name="binary_sensor_state_level_reached">nivå nådd</string>
+  <string name="binary_sensor_state_level_not_reached">nivå ikke nådd</string>
+  <string name="binary_sensor_state_active">aktiv</string>
+  <string name="binary_sensor_state_inactive">inaktiv</string>
 </resources>

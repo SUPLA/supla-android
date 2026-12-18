@@ -925,4 +925,22 @@
   <string name="relay_schedule_program_first_duration">Prvo trajanje (%1$s)</string>
   <string name="relay_schedule_program_second_duration">Drugo trajanje (%1$s)</string>
   <string name="channel_current_state_left">Preostali čas: %1$s (%2$d s)</string>
+  <string name="binary_sensor_state_opened">odprto</string>
+  <string name="binary_sensor_state_closed">zaprto</string>
+  <string name="binary_sensor_state_flood_detected">zaznana poplava</string>
+  <string name="binary_sensor_state_no_flood">ni poplave</string>
+  <string name="binary_sensor_state_no_motion">ni gibanja</string>
+  <string name="binary_sensor_state_motion_detected">zaznano gibanje</string>
+  <string name="binary_sensor_state_threat_detected">zaznana nevarnost</string>
+  <string name="binary_sensor_state_no_alarm">ni alarma</string>
+  <string name="binary_sensor_state_armed">oboroženo</string>
+  <string name="binary_sensor_state_disarmed">razoroženo</string>
+  <string name="binary_sensor_state_mail_present">pošta je prisotna</string>
+  <string name="binary_sensor_state_no_mail">ni pošte</string>
+  <string name="binary_sensor_state_card_present">kartica je prisotna</string>
+  <string name="binary_sensor_state_no_card">ni kartice</string>
+  <string name="binary_sensor_state_level_reached">raven dosežena</string>
+  <string name="binary_sensor_state_level_not_reached">raven ni dosežena</string>
+  <string name="binary_sensor_state_active">aktivno</string>
+  <string name="binary_sensor_state_inactive">neaktivno</string>
 </resources>

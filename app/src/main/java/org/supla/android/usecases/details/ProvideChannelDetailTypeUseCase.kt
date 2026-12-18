@@ -42,6 +42,24 @@ class ProvideChannelDetailTypeUseCase @Inject constructor() : BaseDetailTypeProv
       SuplaFunction.DIMMER_CCT_AND_RGB,
       SuplaFunction.DIMMER_AND_RGB_LIGHTING -> StandardDetailType(getDimmerAndRgbDetailPages(channelWithChildren))
       SuplaFunction.ACTION_TRIGGER -> StandardDetailType(getActionTriggerDetailPages(channelWithChildren))
+      SuplaFunction.OPEN_SENSOR_GATEWAY,
+      SuplaFunction.OPEN_SENSOR_GATE,
+      SuplaFunction.OPEN_SENSOR_GARAGE_DOOR,
+      SuplaFunction.NO_LIQUID_SENSOR,
+      SuplaFunction.OPEN_SENSOR_DOOR,
+      SuplaFunction.OPEN_SENSOR_ROLLER_SHUTTER,
+      SuplaFunction.OPEN_SENSOR_ROOF_WINDOW,
+      SuplaFunction.OPENING_SENSOR_WINDOW,
+      SuplaFunction.HOTEL_CARD_SENSOR,
+      SuplaFunction.ALARM_ARMAMENT_SENSOR,
+      SuplaFunction.MAIL_SENSOR,
+      SuplaFunction.FLOOD_SENSOR,
+      SuplaFunction.MOTION_SENSOR,
+      SuplaFunction.SMOKE_SENSOR,
+      SuplaFunction.CARBON_MONOXIDE_SENSOR,
+      SuplaFunction.GAS_SENSOR,
+      SuplaFunction.CONTAINER_LEVEL_SENSOR,
+      SuplaFunction.BINARY_SENSOR -> StandardDetailType(getBinarySensorDetailPages(channelWithChildren))
       SuplaFunction.LIGHTSWITCH,
       SuplaFunction.POWER_SWITCH,
       SuplaFunction.STAIRCASE_TIMER,
@@ -115,6 +133,13 @@ class ProvideChannelDetailTypeUseCase @Inject constructor() : BaseDetailTypeProv
       if (SuplaChannelFlag.WEEKLY_SCHEDULE inside channelWithChildren.flags) {
         add(DetailPage.GATE_SCHEDULE)
       }
+      if (channelWithChildren.hasActionTriggers) {
+        add(DetailPage.ACTION_TRIGGER_LIST)
+      }
+    }
+
+  private fun getBinarySensorDetailPages(channelWithChildren: ChannelWithChildren): List<DetailPage> =
+    mutableListOf(DetailPage.BINARY_SENSOR_GENERAL).apply {
       if (channelWithChildren.hasActionTriggers) {
         add(DetailPage.ACTION_TRIGGER_LIST)
       }

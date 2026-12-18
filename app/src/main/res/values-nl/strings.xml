@@ -922,4 +922,22 @@
   <string name="relay_schedule_program_first_duration">Eerste duur (%1$s)</string>
   <string name="relay_schedule_program_second_duration">Tweede duur (%1$s)</string>
   <string name="channel_current_state_left">Resterend: %1$s (%2$d s)</string>
+  <string name="binary_sensor_state_opened">geopend</string>
+  <string name="binary_sensor_state_closed">gesloten</string>
+  <string name="binary_sensor_state_flood_detected">overstroming gedetecteerd</string>
+  <string name="binary_sensor_state_no_flood">geen overstroming</string>
+  <string name="binary_sensor_state_no_motion">geen beweging</string>
+  <string name="binary_sensor_state_motion_detected">beweging gedetecteerd</string>
+  <string name="binary_sensor_state_threat_detected">gevaar gedetecteerd</string>
+  <string name="binary_sensor_state_no_alarm">geen alarm</string>
+  <string name="binary_sensor_state_armed">ingeschakeld</string>
+  <string name="binary_sensor_state_disarmed">uitgeschakeld</string>
+  <string name="binary_sensor_state_mail_present">post aanwezig</string>
+  <string name="binary_sensor_state_no_mail">geen post</string>
+  <string name="binary_sensor_state_card_present">kaart aanwezig</string>
+  <string name="binary_sensor_state_no_card">geen kaart</string>
+  <string name="binary_sensor_state_level_reached">niveau bereikt</string>
+  <string name="binary_sensor_state_level_not_reached">niveau niet bereikt</string>
+  <string name="binary_sensor_state_active">actief</string>
+  <string name="binary_sensor_state_inactive">inactief</string>
 </resources>

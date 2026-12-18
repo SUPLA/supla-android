@@ -921,4 +921,22 @@
   <string name="relay_schedule_program_first_duration">Első időtartam (%1$s)</string>
   <string name="relay_schedule_program_second_duration">Második időtartam (%1$s)</string>
   <string name="channel_current_state_left">Hátralévő idő: %1$s (%2$d mp)</string>
+  <string name="binary_sensor_state_opened">nyitva</string>
+  <string name="binary_sensor_state_closed">zárva</string>
+  <string name="binary_sensor_state_flood_detected">árvíz észlelve</string>
+  <string name="binary_sensor_state_no_flood">nincs árvíz</string>
+  <string name="binary_sensor_state_no_motion">nincs mozgás</string>
+  <string name="binary_sensor_state_motion_detected">mozgás észlelve</string>
+  <string name="binary_sensor_state_threat_detected">veszély észlelve</string>
+  <string name="binary_sensor_state_no_alarm">nincs riasztás</string>
+  <string name="binary_sensor_state_armed">élesítve</string>
+  <string name="binary_sensor_state_disarmed">hatástalanítva</string>
+  <string name="binary_sensor_state_mail_present">posta érkezett</string>
+  <string name="binary_sensor_state_no_mail">nincs posta</string>
+  <string name="binary_sensor_state_card_present">kártya jelen van</string>
+  <string name="binary_sensor_state_no_card">nincs kártya</string>
+  <string name="binary_sensor_state_level_reached">a szint elérve</string>
+  <string name="binary_sensor_state_level_not_reached">a szint nincs elérve</string>
+  <string name="binary_sensor_state_active">aktív</string>
+  <string name="binary_sensor_state_inactive">inaktív</string>
 </resources>

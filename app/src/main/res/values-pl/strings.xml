@@ -1013,4 +1013,22 @@
   <string name="details_buttons">Przyciski</string>
   <string name="action_trigger_temporary_unlocked">tymczasowo odblokowany</string>
   <string name="channel_current_state_left">Pozostało: %1$s (%2$d s)</string>
+  <string name="binary_sensor_state_opened">otwarte</string>
+  <string name="binary_sensor_state_closed">zamknięte</string>
+  <string name="binary_sensor_state_flood_detected">wykryto zalanie</string>
+  <string name="binary_sensor_state_no_flood">brak zalania</string>
+  <string name="binary_sensor_state_no_motion">brak ruchu</string>
+  <string name="binary_sensor_state_motion_detected">wykryto ruch</string>
+  <string name="binary_sensor_state_threat_detected">wykryto zagrożenie</string>
+  <string name="binary_sensor_state_no_alarm">brak alarmu</string>
+  <string name="binary_sensor_state_armed">uzbrojony</string>
+  <string name="binary_sensor_state_disarmed">nieuzbrojony</string>
+  <string name="binary_sensor_state_mail_present">poczta obecna</string>
+  <string name="binary_sensor_state_no_mail">brak poczty</string>
+  <string name="binary_sensor_state_card_present">karta obecna</string>
+  <string name="binary_sensor_state_no_card">brak karty</string>
+  <string name="binary_sensor_state_level_reached">poziom osiągnięty</string>
+  <string name="binary_sensor_state_level_not_reached">poziom nieosiągnięty</string>
+  <string name="binary_sensor_state_active">aktywny</string>
+  <string name="binary_sensor_state_inactive">nieaktywny</string>
 </resources>

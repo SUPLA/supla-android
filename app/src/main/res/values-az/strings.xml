@@ -1005,4 +1005,22 @@
   <string name="relay_schedule_program_first_duration">Birinci müddət (%1$s)</string>
   <string name="relay_schedule_program_second_duration">İkinci müddət (%1$s)</string>
   <string name="channel_current_state_left">Qalıb: %1$s (%2$d san.)</string>
+  <string name="binary_sensor_state_opened">Açıq</string>
+  <string name="binary_sensor_state_closed">Bağlı</string>
+  <string name="binary_sensor_state_flood_detected">Daşqın aşkarlandı</string>
+  <string name="binary_sensor_state_no_flood">Daşqın yoxdur</string>
+  <string name="binary_sensor_state_no_motion">Hərəkət yoxdur</string>
+  <string name="binary_sensor_state_motion_detected">Hərəkət aşkarlandı</string>
+  <string name="binary_sensor_state_threat_detected">Təhlükə aşkarlandı</string>
+  <string name="binary_sensor_state_no_alarm">Həyəcan yoxdur</string>
+  <string name="binary_sensor_state_armed">Mühafizə aktivdir</string>
+  <string name="binary_sensor_state_disarmed">Mühafizə deaktivdir</string>
+  <string name="binary_sensor_state_mail_present">Poçt var</string>
+  <string name="binary_sensor_state_no_mail">Poçt yoxdur</string>
+  <string name="binary_sensor_state_card_present">Kart var</string>
+  <string name="binary_sensor_state_no_card">Kart yoxdur</string>
+  <string name="binary_sensor_state_level_reached">Səviyyəyə çatılıb</string>
+  <string name="binary_sensor_state_level_not_reached">Səviyyəyə çatılmayıb</string>
+  <string name="binary_sensor_state_active">Aktiv</string>
+  <string name="binary_sensor_state_inactive">Qeyri-aktiv</string>
 </resources>
