@@ -18,6 +18,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 
 import android.annotation.SuppressLint
+import android.net.http.X509TrustManagerExtensions
 import org.supla.android.lib.SuplaOAuthToken
 import org.supla.core.shared.extensions.guardLet
 import timber.log.Timber
@@ -88,7 +89,7 @@ class SuplaCloudConfigHolder @Inject constructor() {
 
               for (manager in factory.trustManagers) {
                 if (manager is X509TrustManager) {
-                  manager.checkServerTrusted(certs, authType)
+                  X509TrustManagerExtensions(manager).checkServerTrusted(certs.toList().toTypedArray(), authType, url.host)
                 }
               }
             }
