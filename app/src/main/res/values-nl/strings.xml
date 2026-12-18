@@ -894,7 +894,7 @@
   <string name="general_current_day">Huidige dag</string>
   <string name="general_current_month">Huidige maand</string>
   <string name="general_current_week">Huidige week</string>
-  <string name="impulse_counter_settings_counter_status">Huidige meterstand</string>
+  <string name="impulse_counter_settings_counter_status">Meterstand</string>
   <string name="general_current_year">Huidig jaar</string>
   <string name="details_em_on_list_balance">Methode voor energiebalancering</string>
   <string name="details_em_on_list_value">Gegevensbereik</string>

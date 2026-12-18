@@ -890,7 +890,7 @@
   <string name="general_current_day">Τρέχουσα ημέρα</string>
   <string name="general_current_month">Τρέχων μήνας</string>
   <string name="general_current_week">Τρέχουσα εβδομάδα</string>
-  <string name="impulse_counter_settings_counter_status">Τρέχουσα ένδειξη μετρητή</string>
+  <string name="impulse_counter_settings_counter_status">Ένδειξη μετρητή</string>
   <string name="general_current_year">Τρέχον έτος</string>
   <string name="details_em_on_list_balance">Μέθοδος εξισορρόπησης ενέργειας</string>
   <string name="details_em_on_list_value">Εύρος δεδομένων</string>

@@ -977,7 +977,7 @@
   <string name="general_current_day">Cari gün</string>
   <string name="general_current_month">Cari ay</string>
   <string name="general_current_week">Cari həftə</string>
-  <string name="impulse_counter_settings_counter_status">Cari sayğac göstəricisi</string>
+  <string name="impulse_counter_settings_counter_status">Sayğac göstəricisi</string>
   <string name="general_current_year">Cari il</string>
   <string name="details_em_on_list_balance">Enerji balanslama üsulu</string>
   <string name="details_em_on_list_value">Məlumat aralığı</string>

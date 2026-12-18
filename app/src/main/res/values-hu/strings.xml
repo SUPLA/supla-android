@@ -893,7 +893,7 @@
   <string name="general_current_day">Aktuális nap</string>
   <string name="general_current_month">Aktuális hónap</string>
   <string name="general_current_week">Aktuális hét</string>
-  <string name="impulse_counter_settings_counter_status">Aktuális mérőállás</string>
+  <string name="impulse_counter_settings_counter_status">Mérőállás</string>
   <string name="general_current_year">Aktuális év</string>
   <string name="details_em_on_list_balance">Energiamérlegelési módszer</string>
   <string name="details_em_on_list_value">Adattartomány</string>

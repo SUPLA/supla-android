@@ -897,7 +897,7 @@
   <string name="general_current_day">Trenutni dan</string>
   <string name="general_current_month">Trenutni mesec</string>
   <string name="general_current_week">Trenutni teden</string>
-  <string name="impulse_counter_settings_counter_status">Trenutno stanje števca</string>
+  <string name="impulse_counter_settings_counter_status">Odčitek števca</string>
   <string name="general_current_year">Trenutno leto</string>
   <string name="details_em_on_list_balance">Metoda uravnoteženja energije</string>
   <string name="details_em_on_list_value">Obseg podatkov</string>

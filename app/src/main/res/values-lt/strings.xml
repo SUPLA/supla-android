@@ -875,7 +875,7 @@
   <string name="general_current_day">Dabartinė diena</string>
   <string name="general_current_month">Dabartinis mėnuo</string>
   <string name="general_current_week">Dabartinė savaitė</string>
-  <string name="impulse_counter_settings_counter_status">Dabartinis skaitiklio rodmuo</string>
+  <string name="impulse_counter_settings_counter_status">Skaitiklio rodmuo</string>
   <string name="general_current_year">Dabartiniai metai</string>
   <string name="details_em_on_list_balance">Energijos balansavimo metodas</string>
   <string name="details_em_on_list_value">Duomenų diapazonas</string>

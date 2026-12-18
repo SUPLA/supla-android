@@ -881,7 +881,7 @@
   <string name="general_current_day">Día actual</string>
   <string name="general_current_month">Mes actual</string>
   <string name="general_current_week">Semana actual</string>
-  <string name="impulse_counter_settings_counter_status">Lectura actual del contador</string>
+  <string name="impulse_counter_settings_counter_status">Lectura del contador</string>
   <string name="general_current_year">Año actual</string>
   <string name="details_em_on_list_balance">Método de balance energético</string>
   <string name="details_em_on_list_value">Rango de datos</string>

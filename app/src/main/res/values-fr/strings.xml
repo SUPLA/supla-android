@@ -881,7 +881,7 @@
   <string name="general_current_day">Jour actuel</string>
   <string name="general_current_month">Mois actuel</string>
   <string name="general_current_week">Semaine actuelle</string>
-  <string name="impulse_counter_settings_counter_status">Relevé actuel du compteur</string>
+  <string name="impulse_counter_settings_counter_status">Relevé du compteur</string>
   <string name="general_current_year">Année actuelle</string>
   <string name="details_em_on_list_balance">Méthode d’équilibrage énergétique</string>
   <string name="details_em_on_list_value">Plage de données</string>

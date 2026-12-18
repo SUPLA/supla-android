@@ -953,7 +953,7 @@
   <string name="general_current_day">Aktueller Tag</string>
   <string name="general_current_month">Aktueller Monat</string>
   <string name="general_current_week">Aktuelle Woche</string>
-  <string name="impulse_counter_settings_counter_status">Aktueller Zählerstand</string>
+  <string name="impulse_counter_settings_counter_status">Zählerstand</string>
   <string name="general_current_year">Aktuelles Jahr</string>
   <string name="details_em_on_list_balance">Methode zur Energiebilanzierung</string>
   <string name="details_em_on_list_value">Datenbereich</string>

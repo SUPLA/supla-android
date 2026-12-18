@@ -982,7 +982,7 @@
   <string name="general_current_day">Current day</string>
   <string name="general_current_month">Current month</string>
   <string name="general_current_week">Current week</string>
-  <string name="impulse_counter_settings_counter_status">Counter status</string>
+  <string name="impulse_counter_settings_counter_status">Meter reading</string>
   <string name="general_current_year">Current year</string>
   <string name="details_em_on_list_balance">Energy balancing method</string>
   <string name="details_em_on_list_value">Data range</string>

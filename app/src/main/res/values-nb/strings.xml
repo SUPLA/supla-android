@@ -893,7 +893,7 @@
   <string name="general_current_day">Nåværende dag</string>
   <string name="general_current_month">Nåværende måned</string>
   <string name="general_current_week">Nåværende uke</string>
-  <string name="impulse_counter_settings_counter_status">Nåværende målerstand</string>
+  <string name="impulse_counter_settings_counter_status">Måleravlesning</string>
   <string name="general_current_year">Nåværende år</string>
   <string name="details_em_on_list_balance">Metode for energibalansering</string>
   <string name="details_em_on_list_value">Dataområde</string>

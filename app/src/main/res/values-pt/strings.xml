@@ -883,7 +883,7 @@
   <string name="general_current_day">Dia atual</string>
   <string name="general_current_month">Mês atual</string>
   <string name="general_current_week">Semana atual</string>
-  <string name="impulse_counter_settings_counter_status">Leitura atual do medidor</string>
+  <string name="impulse_counter_settings_counter_status">Leitura do medidor</string>
   <string name="general_current_year">Ano atual</string>
   <string name="details_em_on_list_balance">Método de balanceamento de energia</string>
   <string name="details_em_on_list_value">Intervalo de dados</string>

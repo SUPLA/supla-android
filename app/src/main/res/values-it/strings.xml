@@ -906,7 +906,7 @@
   <string name="general_current_day">Giorno corrente</string>
   <string name="general_current_month">Mese corrente</string>
   <string name="general_current_week">Settimana corrente</string>
-  <string name="impulse_counter_settings_counter_status">Lettura attuale del contatore</string>
+  <string name="impulse_counter_settings_counter_status">Lettura del contatore</string>
   <string name="general_current_year">Anno corrente</string>
   <string name="details_em_on_list_balance">Metodo di bilanciamento energetico</string>
   <string name="details_em_on_list_value">Intervallo dati</string>

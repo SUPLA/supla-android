@@ -898,7 +898,7 @@
   <string name="general_current_day">Ziua curentă</string>
   <string name="general_current_month">Luna curentă</string>
   <string name="general_current_week">Săptămâna curentă</string>
-  <string name="impulse_counter_settings_counter_status">Citirea curentă a contorului</string>
+  <string name="impulse_counter_settings_counter_status">Citirea contorului</string>
   <string name="general_current_year">Anul curent</string>
   <string name="details_em_on_list_balance">Metodă de echilibrare a energiei</string>
   <string name="details_em_on_list_value">Interval de date</string>

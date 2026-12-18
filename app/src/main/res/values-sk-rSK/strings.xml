@@ -898,7 +898,7 @@
   <string name="general_current_day">Aktuálny deň</string>
   <string name="general_current_month">Aktuálny mesiac</string>
   <string name="general_current_week">Aktuálny týždeň</string>
-  <string name="impulse_counter_settings_counter_status">Aktuálny stav merača</string>
+  <string name="impulse_counter_settings_counter_status">Stav merača</string>
   <string name="general_current_year">Aktuálny rok</string>
   <string name="details_em_on_list_balance">Metóda bilancovania energie</string>
   <string name="details_em_on_list_value">Rozsah dát</string>
