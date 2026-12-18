@@ -32,6 +32,31 @@ import org.supla.android.core.ui.theme.SuplaTheme
 import org.supla.android.ui.views.buttons.Button
 import org.supla.android.ui.views.buttons.OutlinedButton
 
+data class AlertDialogState(
+  val title: Int,
+  val message: Int,
+  val negativeButtonTitle: Int? = R.string.cancel,
+  val positiveButtonTitle: Int? = R.string.save
+) {
+
+  @Composable
+  fun Dialog(
+    onDismiss: () -> Unit = {},
+    onNegativeClick: () -> Unit = {},
+    onPositiveClick: () -> Unit = {}
+  ) {
+    AlertDialog(
+      title = stringResource(title),
+      message = stringResource(message),
+      negativeButtonTitle = negativeButtonTitle?.let { stringResource(it) },
+      positiveButtonTitle = positiveButtonTitle?.let { stringResource(it) },
+      onDismiss = onDismiss,
+      onNegativeClick = onNegativeClick,
+      onPositiveClick = onPositiveClick
+    )
+  }
+}
+
 @Composable
 fun AlertDialog(
   title: String,

@@ -31,7 +31,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import org.supla.android.NavigationActivity
 import org.supla.android.R
 import org.supla.android.ZWaveConfigurationWizardActivity
-import org.supla.android.cfg.CfgActivity
 import org.supla.android.extensions.findActivity
 import org.supla.android.features.lockscreen.UnlockAction
 import timber.log.Timber
@@ -88,27 +87,6 @@ class MainComposeNavigator @Inject constructor() {
     backStack.value?.apply {
       removeLastOrNull()
       add(destination)
-    }
-  }
-
-  fun navigateToNewProfile() {
-    withContext {
-      val intent = Intent(this, CfgActivity::class.java).also {
-        it.action = CfgActivity.ACTION_AUTH
-        it.flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
-        it.putExtra(NavigationActivity.INTENT_SENDER, NavigationActivity.INTENT_SENDER_MAIN)
-      }
-      startActivity(intent, ActivityOptions.makeCustomAnimation(this, R.anim.fade_in, R.anim.fade_out).toBundle())
-    }
-  }
-
-  fun navigateToProfiles() {
-    withContext {
-      val intent = Intent(this, CfgActivity::class.java).also {
-        it.flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
-        it.putExtra(NavigationActivity.INTENT_SENDER, NavigationActivity.INTENT_SENDER_MAIN)
-      }
-      startActivity(intent, ActivityOptions.makeCustomAnimation(this, R.anim.slide_left_in, R.anim.slide_left_out).toBundle())
     }
   }
 

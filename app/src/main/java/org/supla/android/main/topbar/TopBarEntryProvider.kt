@@ -32,9 +32,11 @@ fun <T : Any> topBarEntryProvider(
     key = key,
     metadata = entry.metadata
   ) {
+    val topBarController = remember(key) { TopBarController() }
     val visibilityController = remember(key) { ViewComponentsVisibilityController() }
     CompositionLocalProvider(
       LocalScreenKey provides key,
+      LocalTopBarController provides topBarController,
       LocalViewComponentsVisibilityController provides visibilityController
     ) {
       StatusBarAppearance()

@@ -18,6 +18,7 @@ package org.supla.android.features.profileslist
  */
 
 import dagger.hilt.android.lifecycle.HiltViewModel
+import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
 import org.supla.android.core.ui.BaseViewModel
 import org.supla.android.core.ui.ViewEvent
 import org.supla.android.core.ui.ViewState
@@ -30,6 +31,7 @@ import org.supla.android.tools.SuplaThreading
 import org.supla.android.usecases.lock.GetLockScreenSettingUseCase
 import org.supla.android.usecases.profile.ProfileSessionManager
 import org.supla.android.usecases.profile.ReadAllProfilesUseCase
+import org.supla.core.shared.data.model.suplaclient.SuplaClientState
 import javax.inject.Inject
 
 @HiltViewModel
@@ -38,6 +40,7 @@ class ProfilesListViewModel @Inject constructor(
   private val readAllProfilesUseCase: ReadAllProfilesUseCase,
   private val profileSessionManager: ProfileSessionManager,
   private val profileRepository: ProfileRepository,
+  private val stateHolder: SuplaClientStateHolder,
   threading: SuplaThreading
 ) : BaseViewModel<ProfilesListState, ProfilesListViewEvent>(ProfilesListState(), threading), ProfilesListScope {
 
@@ -70,7 +73,7 @@ class ProfilesListViewModel @Inject constructor(
     profileSessionManager.activateProfile(
       id = profile.id,
       force = true,
-      onComplete = { sendEvent(ProfilesListViewEvent.Finish) },
+      onComplete = { sendEvent(ProfilesListViewEvent.BackToStatus) },
       onError = defaultErrorHandler("activateProfile")
     )
   }
@@ -101,10 +104,19 @@ class ProfilesListViewModel @Inject constructor(
       .subscribeBy(onError = defaultErrorHandler("onMoveFinished"))
       .disposeBySelf()
   }
+
+  fun onBack() {
+    if (stateHolder.stateOrNull() is SuplaClientState.Connected) {
+      sendEvent(ProfilesListViewEvent.Back)
+    } else {
+      sendEvent(ProfilesListViewEvent.BackToStatus)
+    }
+  }
 }
 
 sealed class ProfilesListViewEvent : ViewEvent {
-  data object Finish : ProfilesListViewEvent()
+  data object BackToStatus : ProfilesListViewEvent()
+  data object Back : ProfilesListViewEvent()
   data class NavigateToLockScreen(val unlockAction: UnlockAction) : ProfilesListViewEvent()
   data class NavigateToProfileEdit(val profileId: Long) : ProfilesListViewEvent()
   data object NavigateToProfileCreate : ProfilesListViewEvent()

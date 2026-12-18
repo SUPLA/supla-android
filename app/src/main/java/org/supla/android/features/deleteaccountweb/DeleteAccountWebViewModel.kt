@@ -45,7 +45,7 @@ class DeleteAccountWebViewModel @Inject constructor(
   override fun loadingState(loading: Boolean) = currentState().copy(loading = loading)
 
   fun getUrl(internationalizedUrl: String, serverAddress: String?): String =
-    if (serverAddress == null || serverAddress.isEmpty()) {
+    if (serverAddress.isNullOrEmpty()) {
       internationalizedUrl.replace("{SERVER_ADDRESS}", "cloud.supla.org")
     } else {
       internationalizedUrl.replace("{SERVER_ADDRESS}", serverAddress)

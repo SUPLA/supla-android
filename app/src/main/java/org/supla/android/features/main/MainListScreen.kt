@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package org.supla.android.features.main
 /*
  Copyright (C) AC SOFTWARE SP. Z O.O.
@@ -28,7 +26,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.DrawerState
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ResizeableNavigationBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -44,12 +41,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import kotlinx.coroutines.launch
 import org.supla.android.R
 import org.supla.android.core.storage.LocalApplicationPreferences
 import org.supla.android.features.channellist.ChannelListScreen
 import org.supla.android.features.grouplist.GroupListScreen
+import org.supla.android.features.main.rate.RateAppDialog
 import org.supla.android.features.notificationinfo.NotificationInfoDialog
 import org.supla.android.features.scenelist.SceneListScreen
 import org.supla.android.main.EventBasedViewModelHost
@@ -100,6 +99,7 @@ fun MainListScreen(
     EventBasedViewModelHost(
       viewModel = viewModel,
       topBarState = topBarState,
+      onResume = viewModel::checkRateApp,
       eventHandler = { handleEvent(it, navigator) }
     ) {
       if (wideScreen || LocalConfiguration.current.isPhoneLandscape) {
@@ -114,6 +114,15 @@ fun MainListScreen(
 
       viewModel.showNotificationInfo.collectAsState().value.ifTrue {
         NotificationInfo(viewModel)
+      }
+
+      viewModel.showRateAppDialog.collectAsState().value.ifTrue {
+        RateAppDialog(
+          onDismiss = viewModel::onDismissRateApp,
+          onRateNow = viewModel::onRateAppNow,
+          onRateLater = viewModel::onRateAppLater,
+          onNoThanks = viewModel::onRateAppNoThanks
+        )
       }
 
       viewModel.profileSelectionState.collectAsState().value?.let {
@@ -325,5 +334,6 @@ private fun NotificationInfo(viewModel: MainListViewModel) {
 private fun handleEvent(event: MainListViewEvent, navigator: MainComposeNavigator) {
   when (event) {
     MainListViewEvent.OpenZWaveWizard -> navigator.navigateToZWaveConfigurationWizard()
+    MainListViewEvent.OpenAppStore -> navigator.navigateToWeb("market://details?id=org.supla.android".toUri())
   }
 }

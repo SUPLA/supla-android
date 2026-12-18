@@ -36,6 +36,7 @@ import org.supla.android.core.ui.theme.SuplaTheme
 import org.supla.android.tools.SuplaPreview
 import org.supla.android.ui.views.icons.CheckIcon
 import org.supla.android.ui.views.icons.InfoIcon
+import org.supla.android.ui.views.icons.WarningIcon
 import org.supla.android.ui.views.texts.BodyMedium
 
 sealed interface MessageType {
@@ -62,6 +63,15 @@ data object Success : MessageType {
 
   @Composable
   override fun Icon() = CheckIcon()
+}
+
+data object Error : MessageType {
+  override val backgroundColor: Color
+    @Composable
+    get() = MaterialTheme.colorScheme.errorContainer
+
+  @Composable
+  override fun Icon() = WarningIcon()
 }
 
 @Composable
@@ -101,6 +111,10 @@ private fun Preview() {
       InfoMessage(
         text = "This operation is not supported on this device.",
         type = Success
+      )
+      InfoMessage(
+        text = "This operation is not supported on this device.",
+        type = Error
       )
     }
   }

@@ -42,6 +42,7 @@ private const val KEY_SHOW_OPENING_PERCENT = "pref_show_opening_percent"
 private const val KEY_HIDE_UNAVAILABLE_CHANNELS = "pref_show_unavailable_channels"
 private const val KEY_NEW_GESTURE_INFO = "pref_new_gesture_info"
 private const val KEY_THERMOSTAT_SCHEDULE_INFO = "pref_thermostat_schedule_info"
+private const val KEY_RATE_TIME = "rate_time"
 private const val KEY_NOTIFICATION_ASKED = "pref_notifications_asked"
 private const val KEY_SHOULD_SHOW_NEW_GESTURE_INFO = "pref_should_show_new_gesture_info"
 private const val KEY_SHOULD_SHOW_EM_HISTORY_INTRODUCTION = "pref_should_show_em_history_introduction"
@@ -102,6 +103,10 @@ class ApplicationPreferences @Inject constructor(@ApplicationContext context: Co
   var showThermostatScheduleInfo: Boolean
     get() = preferences.getBoolean(KEY_THERMOSTAT_SCHEDULE_INFO, true)
     set(presented) = preferences.edit { putBoolean(KEY_THERMOSTAT_SCHEDULE_INFO, presented) }
+
+  var rateAppTime: Long
+    get() = preferences.getLong(KEY_RATE_TIME, 0L)
+    set(time) = preferences.edit { putLong(KEY_RATE_TIME, time) }
 
   var isNotificationsPopupDisplayed: Boolean
     get() = preferences.getBoolean(KEY_NOTIFICATION_ASKED, false)

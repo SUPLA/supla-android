@@ -111,8 +111,8 @@ class LockScreenViewModel @Inject constructor(
       .subscribeBy(
         onSuccess = {
           when (it) {
-            CheckPinUseCase.Result.Unlocked,
-            CheckPinUseCase.Result.UnlockedNoAccount -> sendEvent(LockScreenViewEvent.Close)
+            CheckPinUseCase.Result.Unlocked -> sendEvent(LockScreenViewEvent.Close)
+            CheckPinUseCase.Result.UnlockedNoAccount -> sendEvent(LockScreenViewEvent.NavigateToFirstProfile)
             CheckPinUseCase.Result.Failure ->
               updateState { state ->
                 state.copy(
@@ -132,6 +132,7 @@ class LockScreenViewModel @Inject constructor(
 
 sealed class LockScreenViewEvent : ViewEvent {
   data object Close : LockScreenViewEvent()
+  data object NavigateToFirstProfile : LockScreenViewEvent()
   data object ShowBiometricPrompt : LockScreenViewEvent()
 }
 

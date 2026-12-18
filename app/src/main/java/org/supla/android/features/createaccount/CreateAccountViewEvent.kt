@@ -23,14 +23,8 @@ import org.supla.android.features.deleteaccountweb.DeleteAccountWebFragment
 sealed class CreateAccountViewEvent : ViewEvent {
   data object Close : CreateAccountViewEvent()
   data object RestartFlow : CreateAccountViewEvent()
-  data object ConfirmDelete : CreateAccountViewEvent()
+  data object NavigateToStatus : CreateAccountViewEvent()
   data object NavigateToCreateAccount : CreateAccountViewEvent()
-  data object ShowBasicModeUnavailableDialog : CreateAccountViewEvent()
-  data object ShowEmptyNameDialog : CreateAccountViewEvent()
-  data object ShowDuplicatedNameDialog : CreateAccountViewEvent()
-  data object ShowRequiredDataMissingDialog : CreateAccountViewEvent()
-  data object ShowUnknownErrorDialog : CreateAccountViewEvent()
-  data object ShowRemovalFailureDialog : CreateAccountViewEvent()
   data class NavigateToWebRemoval(
     val serverAddress: String?,
     val destination: DeleteAccountWebFragment.EndDestination

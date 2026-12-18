@@ -18,7 +18,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 
 import org.supla.android.R
-import org.supla.android.ui.AppBar
 
 object Configuration {
   object Menu {
@@ -37,7 +36,7 @@ object Configuration {
   }
 
   object Toolbar {
-    val LOGO_INSTEAD_OFF_APP_NAME: AppBar.Title? = null
+    val LOGO_INSTEAD_OFF_APP_NAME: Boolean = false
   }
 
   object About {

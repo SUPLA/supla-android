@@ -17,6 +17,7 @@ package org.supla.android.features.createaccount
  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
 
+import androidx.annotation.StringRes
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import io.mockk.MockKAnnotations
 import io.mockk.coEvery
@@ -35,6 +36,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.junit.MockitoJUnitRunner
+import org.supla.android.R
 import org.supla.android.core.BaseViewModelTest
 import org.supla.android.core.MainDispatcherRule
 import org.supla.android.data.model.settings.ProfileCredentials
@@ -44,6 +46,7 @@ import org.supla.android.features.deleteaccountweb.DeleteAccountWebFragment
 import org.supla.android.testhelpers.extensions.mock
 import org.supla.android.testhelpers.extensions.mockWithEmail
 import org.supla.android.tools.SuplaThreading
+import org.supla.android.ui.dialogs.AlertDialogState
 import org.supla.android.usecases.profile.LoadProfileWithCredentialsUseCase
 import org.supla.android.usecases.profile.ProfileDto
 import org.supla.android.usecases.profile.ProfileSessionManager
@@ -87,7 +90,7 @@ class CreateAccountViewModelTest : BaseViewModelTest<CreateAccountViewState, Cre
     // given
     every { profileRepository.findAllProfiles() } returns Observable.just(listOf(mockk()))
     // when
-    viewModel.loadProfile(null)
+    viewModel.onCreate(profileId = null, firstProfile = false)
 
     // then
     assertThat(states).containsExactly(
@@ -110,7 +113,7 @@ class CreateAccountViewModelTest : BaseViewModelTest<CreateAccountViewState, Cre
     coEvery { loadProfileWithCredentialsUseCase.invoke(profileId) } returns ProfileWithCredentials(profile, credentials)
 
     // when
-    viewModel.loadProfile(profileId)
+    viewModel.onCreate(profileId, firstProfile = false)
 
     // then
     assertThat(states).containsExactly(
@@ -159,9 +162,13 @@ class CreateAccountViewModelTest : BaseViewModelTest<CreateAccountViewState, Cre
       CreateAccountViewState(advancedMode = true),
       CreateAccountViewState(advancedMode = true, authorizeByEmail = false),
       CreateAccountViewState(advancedMode = false, authorizeByEmail = false),
-      CreateAccountViewState(advancedMode = true, authorizeByEmail = false)
+      CreateAccountViewState(
+        advancedMode = true,
+        authorizeByEmail = false,
+        alertState = alertState(R.string.basic_profile_warning, R.string.basic_config_unavailable)
+      )
     )
-    assertThat(events).containsExactly(CreateAccountViewEvent.ShowBasicModeUnavailableDialog)
+    assertThat(events).isEmpty()
   }
 
   @Test
@@ -178,9 +185,13 @@ class CreateAccountViewModelTest : BaseViewModelTest<CreateAccountViewState, Cre
       CreateAccountViewState(advancedMode = true),
       CreateAccountViewState(advancedMode = true, autoServerAddress = false),
       CreateAccountViewState(advancedMode = false, autoServerAddress = false),
-      CreateAccountViewState(advancedMode = true, autoServerAddress = false)
+      CreateAccountViewState(
+        advancedMode = true,
+        autoServerAddress = false,
+        alertState = alertState(R.string.basic_profile_warning, R.string.basic_config_unavailable)
+      )
     )
-    assertThat(events).containsExactly(CreateAccountViewEvent.ShowBasicModeUnavailableDialog)
+    assertThat(events).isEmpty()
   }
 
   @Test
@@ -336,26 +347,24 @@ class CreateAccountViewModelTest : BaseViewModelTest<CreateAccountViewState, Cre
   }
 
   @Test
-  fun `should pass new profile to the session manager`() {
+  fun `should save first profile and navigate to status`() {
     // given
     val profileSlot = slot<ProfileDto>()
     every { profileSessionManager.saveProfile(capture(profileSlot)) } returns Completable.complete()
     every { profileRepository.findAllProfiles() } returns Observable.just(listOf())
 
     val email = "test@supla.org"
-    viewModel.loadProfile(null)
+    viewModel.onCreate(profileId = null, firstProfile = true)
     viewModel.changeEmail(email)
 
     // when
-    viewModel.saveProfile(null)
+    viewModel.onSave()
 
     // then
     assertThat(states).containsExactly(
       CreateAccountViewState(emailAddress = email)
     )
-    assertThat(events).containsExactly(
-      CreateAccountViewEvent.Close
-    )
+    assertThat(events).containsExactly(CreateAccountViewEvent.NavigateToStatus)
 
     verify {
       profileSessionManager.saveProfile(any())
@@ -383,9 +392,9 @@ class CreateAccountViewModelTest : BaseViewModelTest<CreateAccountViewState, Cre
     every { profileSessionManager.saveProfile(capture(profileSlot)) } returns Completable.complete()
 
     // when
-    viewModel.loadProfile(profileId)
+    viewModel.onCreate(profileId, firstProfile = false)
     viewModel.changeProfileName(newName)
-    viewModel.saveProfile(profileId)
+    viewModel.onSave()
 
     // then
     val state = CreateAccountViewState(profileNameVisible = true, deleteButtonVisible = true)
@@ -411,7 +420,7 @@ class CreateAccountViewModelTest : BaseViewModelTest<CreateAccountViewState, Cre
   fun `should show empty name dialog`() {
     testSaveFailure(
       Completable.error(SaveProfileUseCase.SaveAccountException.EmptyName()),
-      CreateAccountViewEvent.ShowEmptyNameDialog
+      R.string.form_profile_name_missing
     )
   }
 
@@ -419,7 +428,7 @@ class CreateAccountViewModelTest : BaseViewModelTest<CreateAccountViewState, Cre
   fun `should show duplicated name dialog`() {
     testSaveFailure(
       Completable.error(SaveProfileUseCase.SaveAccountException.DuplicatedName()),
-      CreateAccountViewEvent.ShowDuplicatedNameDialog
+      R.string.form_profile_duplicate
     )
   }
 
@@ -427,7 +436,7 @@ class CreateAccountViewModelTest : BaseViewModelTest<CreateAccountViewState, Cre
   fun `should show incomplete data dialog`() {
     testSaveFailure(
       Completable.error(SaveProfileUseCase.SaveAccountException.DataIncomplete()),
-      CreateAccountViewEvent.ShowRequiredDataMissingDialog
+      R.string.form_profile_required_data_missing
     )
   }
 
@@ -435,11 +444,11 @@ class CreateAccountViewModelTest : BaseViewModelTest<CreateAccountViewState, Cre
   fun `should show unknown error dialog`() {
     testSaveFailure(
       Completable.error(Exception()),
-      CreateAccountViewEvent.ShowUnknownErrorDialog
+      R.string.general_failure
     )
   }
 
-  private fun testSaveFailure(saveResult: Completable, expectedEvent: CreateAccountViewEvent) {
+  private fun testSaveFailure(saveResult: Completable, @StringRes expectedMessage: Int) {
     // given
     every { profileRepository.findAllProfiles() } returns Observable.just(listOf(mockk()))
 
@@ -457,23 +466,25 @@ class CreateAccountViewModelTest : BaseViewModelTest<CreateAccountViewState, Cre
     coEvery { loadProfileWithCredentialsUseCase.invoke(profileId) } returns ProfileWithCredentials(profile, credentials)
 
     // when
-    viewModel.loadProfile(profileId)
-    viewModel.saveProfile(profileId)
+    viewModel.onCreate(profileId, firstProfile = false)
+    viewModel.onSave()
 
     // then
     val state = CreateAccountViewState(profileNameVisible = true, deleteButtonVisible = true)
+    val loadedState = state.copy(emailAddress = profile.email, accountName = profile.name)
     assertThat(states).containsExactly(
       state,
-      state.copy(emailAddress = profile.email, accountName = profile.name)
+      loadedState,
+      loadedState.copy(alertState = alertState(R.string.form_error, expectedMessage))
     )
-    assertThat(events).containsExactly(expectedEvent)
+    assertThat(events).isEmpty()
     verify {
       profileSessionManager.saveProfile(profileSlot.captured)
     }
   }
 
   @Test
-  fun `should delete profile and close fragment`() {
+  fun `should delete profile and close screen`() {
     localDeleteTest(noAccountsRegistered = false, CreateAccountViewEvent.Close)
   }
 
@@ -494,11 +505,16 @@ class CreateAccountViewModelTest : BaseViewModelTest<CreateAccountViewState, Cre
       )
     }
 
+    val state = openProfileForRemoval(profileId)
+
     // when
-    viewModel.deleteProfile(profileId)
+    viewModel.removeProfileLocally()
 
     // then
-    assertThat(states).hasSize(2) // because of loading flag change
+    assertThat(states).containsExactly(
+      state.copy(loading = true, showRemoveAccountDialog = false),
+      state.copy(showRemoveAccountDialog = false)
+    )
     assertThat(events).containsExactly(event)
 
     verify { profileSessionManager.deleteProfile(profileId, any(), any()) }
@@ -541,16 +557,43 @@ class CreateAccountViewModelTest : BaseViewModelTest<CreateAccountViewState, Cre
       )
     }
 
+    val state = openProfileForRemoval(profileId)
+
     // when
-    viewModel.deleteProfileWithCloud(profileId)
+    viewModel.removeProfileWithCloud()
 
     // then
-    val state = CreateAccountViewState()
     assertThat(states).containsExactly(
-      state.copy(loading = true),
-      state.copy(loading = false)
+      state.copy(loading = true, showRemoveAccountDialog = false),
+      state.copy(showRemoveAccountDialog = false)
     )
     assertThat(events).containsExactly(event)
     verify { profileSessionManager.deleteProfile(profileId, any(), any()) }
+  }
+
+  private fun openProfileForRemoval(profileId: Long): CreateAccountViewState {
+    every { profileRepository.findAllProfiles() } returns Observable.just(listOf(mockk()))
+    coEvery { loadProfileWithCredentialsUseCase.invoke(profileId) } returns null
+    viewModel.onCreate(profileId, firstProfile = false)
+    viewModel.onDeleteProfile()
+
+    val state = CreateAccountViewState(profileNameVisible = true, deleteButtonVisible = true, showRemoveAccountDialog = true)
+    assertThat(states.last()).isEqualTo(state)
+    states.clear()
+    return state
+  }
+
+  private fun alertState(@StringRes title: Int, @StringRes message: Int) = AlertDialogState(
+    title = title,
+    message = message,
+    positiveButtonTitle = android.R.string.ok,
+    negativeButtonTitle = null
+  )
+
+  @Test
+  fun `back emits close`() {
+    viewModel.onBack()
+
+    assertThat(events).containsExactly(CreateAccountViewEvent.Close)
   }
 }

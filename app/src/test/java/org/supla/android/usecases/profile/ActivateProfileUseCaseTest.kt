@@ -35,9 +35,9 @@ import io.reactivex.rxjava3.observers.TestObserver
 import io.reactivex.rxjava3.schedulers.Schedulers
 import org.junit.Before
 import org.junit.Test
+import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
 import org.supla.android.core.networking.suplacloud.CloudApiTokenProvider
 import org.supla.android.core.networking.suplacloud.SuplaCloudConfigHolder
-import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
 import org.supla.android.data.source.ProfileRepository
 import org.supla.android.data.source.local.entity.ProfileEntity
 import org.supla.android.tools.SuplaThreading

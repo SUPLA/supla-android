@@ -95,7 +95,15 @@ class SaveProfileUseCaseTest {
       sessionStateHolder = stateHolder,
       threading = threading
     )
-    useCase = SaveProfileUseCase(activateProfileUseCase, deleteProfileRelatedDataUseCase, encryptedPreferences, profileRepository, context, threading)
+    useCase =
+      SaveProfileUseCase(
+        activateProfileUseCase,
+        deleteProfileRelatedDataUseCase,
+        encryptedPreferences,
+        profileRepository,
+        context,
+        threading
+      )
   }
 
   @Test

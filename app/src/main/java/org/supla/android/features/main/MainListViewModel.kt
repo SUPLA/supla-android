@@ -24,12 +24,14 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.rx3.await
 import kotlinx.coroutines.rx3.awaitFirst
 import kotlinx.coroutines.withContext
+import org.supla.android.core.branding.Configuration
 import org.supla.android.core.networking.suplaclient.SuplaClientProvider
 import org.supla.android.core.notifications.NotificationsHelper
 import org.supla.android.core.storage.ApplicationPreferences
@@ -38,6 +40,7 @@ import org.supla.android.core.ui.EventBasedViewModel
 import org.supla.android.core.ui.ViewEvent
 import org.supla.android.data.source.ChannelRepository
 import org.supla.android.data.source.ProfileRepository
+import org.supla.android.extensions.isNotNull
 import org.supla.android.main.view.MainDrawerState
 import org.supla.android.tools.SuplaThreading
 import org.supla.android.ui.dialogs.AuthorizationDialogState
@@ -47,7 +50,12 @@ import org.supla.android.usecases.client.AuthorizeUseCase
 import org.supla.android.usecases.client.LoginUseCase
 import org.supla.android.usecases.profile.ProfileSessionManager
 import org.supla.android.usecases.profile.ReadAllProfilesUseCase
+import java.util.Calendar
 import javax.inject.Inject
+
+private const val RATE_APP_RETRY_DAYS = 1
+private const val RATE_APP_LATER_DAYS = 6
+private const val RATE_APP_LONG_DELAY_DAYS = 365
 
 @HiltViewModel
 class MainListViewModel @Inject constructor(
@@ -76,6 +84,11 @@ class MainListViewModel @Inject constructor(
   private val profileSelectionStateFlow = MutableStateFlow<ProfileSelectionDialogState?>(null)
   val profileSelectionState: StateFlow<ProfileSelectionDialogState?> = profileSelectionStateFlow
 
+  private val showRateAppDialogFlow = MutableStateFlow(false)
+  val showRateAppDialog: StateFlow<Boolean> = showRateAppDialogFlow
+
+  private var rateAppCheck: Job? = null
+
   override fun onViewCreated() {
     if (VERSION.SDK_INT >= VERSION_CODES.TIRAMISU) {
       showNotificationInfoFlow.tryEmit(applicationPreferences.isNotificationsPopupDisplayed.not())
@@ -100,6 +113,58 @@ class MainListViewModel @Inject constructor(
         )
       )
     }
+  }
+
+  override fun onStop() {
+    rateAppCheck?.cancel()
+  }
+
+  fun checkRateApp() {
+    rateAppCheck?.cancel()
+    if (!Configuration.ASK_FOR_RATE || authorizationDialogStateFlow.value.isNotNull) {
+      return
+    }
+
+    rateAppCheck = viewModelScope.launch {
+      if (showRateAppDialogFlow.value) {
+        return@launch
+      }
+      val channelsCount = channelRepository.count().awaitFirst()
+
+      val rateTime = applicationPreferences.rateAppTime
+      if (rateTime == 0L) {
+        postponeRateApp(RATE_APP_RETRY_DAYS)
+      } else if (System.currentTimeMillis() >= rateTime && channelsCount > 0) {
+        postponeRateApp(RATE_APP_RETRY_DAYS)
+        showRateAppDialogFlow.value = true
+      }
+    }
+  }
+
+  fun onDismissRateApp() {
+    showRateAppDialogFlow.value = false
+  }
+
+  fun onRateAppNow() {
+    postponeRateApp(RATE_APP_LONG_DELAY_DAYS)
+    onDismissRateApp()
+    sendEvent(MainListViewEvent.OpenAppStore)
+  }
+
+  fun onRateAppLater() {
+    postponeRateApp(RATE_APP_LATER_DAYS)
+    onDismissRateApp()
+  }
+
+  fun onRateAppNoThanks() {
+    postponeRateApp(RATE_APP_LONG_DELAY_DAYS)
+    onDismissRateApp()
+  }
+
+  private fun postponeRateApp(days: Int) {
+    applicationPreferences.rateAppTime = Calendar.getInstance().apply {
+      add(Calendar.DAY_OF_YEAR, days)
+    }.timeInMillis
   }
 
   override fun updateAuthorizationDialogState(updater: (AuthorizationDialogState?) -> AuthorizationDialogState?) {
@@ -171,4 +236,5 @@ class MainListViewModel @Inject constructor(
 
 sealed interface MainListViewEvent : ViewEvent {
   data object OpenZWaveWizard : MainListViewEvent
+  data object OpenAppStore : MainListViewEvent
 }

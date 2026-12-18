@@ -53,7 +53,6 @@ sealed interface SuplaClientState {
         SuplaClientEvent.Lock -> Transition(Locked)
         SuplaClientEvent.Initialized -> if (foreground) Transition(Starting()) else Transition(copy(initialized = true))
         SuplaClientEvent.NoAccount -> Transition(FirstProfileCreation)
-
         // Unexpected events
         is SuplaClientEvent.AddWizardStarted -> rejectWizard("Unexpected event in Initialization")
         is SuplaClientEvent.ProfileSwitchStarted -> rejectProfileSwitch()
@@ -297,7 +296,13 @@ sealed interface SuplaClientState {
         SuplaClientEvent.Lock -> Transition(Locking)
         SuplaClientEvent.StopNotNeeded,
         is SuplaClientEvent.Finished ->
-          if (!disconnectRequested && reason == Reason.AppInBackground && foreground) Transition(Starting()) else Transition(Finished(reason))
+          if (!disconnectRequested && reason == Reason.AppInBackground &&
+            foreground
+          ) {
+            Transition(Starting())
+          } else {
+            Transition(Finished(reason))
+          }
         is SuplaClientEvent.Error -> if (reason == null) Transition(copy(reason = event.reason)) else Stay
         // others which should not occur
         is SuplaClientEvent.LoginDataProvided -> Rejected(IllegalEvent.IllegalLoginDataProvidedEvent("Unexpected event in Disconnecting"))

@@ -159,7 +159,7 @@ class LockScreenViewModelTest : BaseViewModelTest<LockScreenViewModelState, Lock
       LockScreenViewModelState(loading = true),
       LockScreenViewModelState()
     )
-    assertThat(events).containsExactly(LockScreenViewEvent.Close)
+    assertThat(events).containsExactly(LockScreenViewEvent.NavigateToFirstProfile)
     verify {
       checkPinUseCase.invoke(UnlockAction.AuthorizeApplication, CheckPinUseCase.PinAction.BiometricGranted)
     }

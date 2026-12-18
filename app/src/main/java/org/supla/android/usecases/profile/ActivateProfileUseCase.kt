@@ -20,9 +20,9 @@ package org.supla.android.usecases.profile
 import androidx.room.rxjava3.EmptyResultSetException
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Single
+import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
 import org.supla.android.core.networking.suplacloud.CloudApiTokenProvider
 import org.supla.android.core.networking.suplacloud.SuplaCloudConfigHolder
-import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
 import org.supla.android.data.source.ProfileRepository
 import org.supla.android.tools.SuplaThreading
 import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent

@@ -146,7 +146,10 @@ class MainActivity : AppCompatActivity(), NfcHost {
           onNext = {
             Timber.d("Got state $it")
             when (it) {
-              SuplaClientState.FirstProfileCreation -> navigator.navigateToNewProfile()
+              SuplaClientState.FirstProfileCreation -> when (navigator.current()) {
+                MainRoute.FirstProfile, MainRoute.CreateAccountWeb, is MainRoute.EditProfile, is MainRoute.DeleteAccountWeb -> Unit
+                else -> navigator.replaceTop(MainRoute.FirstProfile)
+              }
               is SuplaClientState.Starting,
               is SuplaClientState.Connecting,
               is SuplaClientState.Initialization,

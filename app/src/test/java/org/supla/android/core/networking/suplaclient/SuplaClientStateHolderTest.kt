@@ -92,9 +92,11 @@ class SuplaClientStateHolderTest {
     stateHolder.handleEvent(SuplaClientEvent.Initialized)
     stateHolder.handleEvent(SuplaClientEvent.Connected)
 
-    stateHolder.handleEvent(SuplaClientEvent.DisconnectRequested { error ->
-      if (error == null) disconnected.onComplete() else disconnected.onError(error)
-    })
+    stateHolder.handleEvent(
+      SuplaClientEvent.DisconnectRequested { error ->
+        if (error == null) disconnected.onComplete() else disconnected.onError(error)
+      }
+    )
     stateHolder.handleEvent(SuplaClientEvent.Finished(otherClient))
 
     disconnected.test().assertNotComplete()
@@ -189,9 +191,11 @@ class SuplaClientStateHolderTest {
     stateHolder.handleEvent(SuplaClientEvent.NoAccount)
 
     val clientStopped = CompletableSubject.create()
-    stateHolder.handleEvent(SuplaClientEvent.ProfileSwitchStarted { error ->
-      if (error == null) clientStopped.onComplete() else clientStopped.onError(error)
-    })
+    stateHolder.handleEvent(
+      SuplaClientEvent.ProfileSwitchStarted { error ->
+        if (error == null) clientStopped.onComplete() else clientStopped.onError(error)
+      }
+    )
     clientStopped.test().assertError(IllegalEvent.IllegalProfileSwitchStartedEvent::class.java)
     assertThat(stateHolder.stateOrNull()).isEqualTo(SuplaClientState.FirstProfileCreation)
   }
@@ -221,7 +225,6 @@ class SuplaClientStateHolderTest {
 
   @Test
   fun `should reject authorization during initialization`() {
-
     assertThatThrownBy {
       stateHolder.handleEvent(SuplaClientEvent.LoginDataProvided("password"))
     }.isInstanceOf(IllegalEvent.IllegalLoginDataProvidedEvent::class.java)
@@ -533,9 +536,11 @@ class SuplaClientStateHolderTest {
     stateHolder.handleEvent(SuplaClientEvent.Initialized)
     stateHolder.handleEvent(SuplaClientEvent.Connected)
 
-    stateHolder.handleEvent(SuplaClientEvent.AddWizardStarted { error ->
-      if (error == null) stopped.onComplete() else stopped.onError(error)
-    })
+    stateHolder.handleEvent(
+      SuplaClientEvent.AddWizardStarted { error ->
+        if (error == null) stopped.onComplete() else stopped.onError(error)
+      }
+    )
     stateHolder.handleEvent(SuplaClientEvent.Finished(otherClient))
     stopped.test().assertNotComplete()
     verify(exactly = 1) { client.cancel(SuplaClientState.Reason.AddWizardStarted) }
@@ -548,9 +553,11 @@ class SuplaClientStateHolderTest {
     stateHolder.handleEvent(SuplaClientEvent.RetryRequested)
     stateHolder.handleEvent(SuplaClientEvent.Initialized)
     stateHolder.handleEvent(SuplaClientEvent.LoginDataProvided("password"))
-    stateHolder.handleEvent(SuplaClientEvent.ProfileSwitchStarted { error ->
-      if (error == null) rejectedProfileSwitch.onComplete() else rejectedProfileSwitch.onError(error)
-    })
+    stateHolder.handleEvent(
+      SuplaClientEvent.ProfileSwitchStarted { error ->
+        if (error == null) rejectedProfileSwitch.onComplete() else rejectedProfileSwitch.onError(error)
+      }
+    )
 
     assertThat(stateHolder.currentClient()).isNull()
     rejectedProfileSwitch.test().assertError(IllegalEvent.IllegalProfileSwitchStartedEvent::class.java)
@@ -569,9 +576,11 @@ class SuplaClientStateHolderTest {
     every { client.cancel(SuplaClientState.Reason.AddWizardStarted) } just Runs
     stateHolder.handleEvent(SuplaClientEvent.OnStart)
     stateHolder.handleEvent(SuplaClientEvent.Initialized)
-    stateHolder.handleEvent(SuplaClientEvent.AddWizardStarted { error ->
-      if (error == null) stopped.onComplete() else stopped.onError(error)
-    })
+    stateHolder.handleEvent(
+      SuplaClientEvent.AddWizardStarted { error ->
+        if (error == null) stopped.onComplete() else stopped.onError(error)
+      }
+    )
     stateHolder.handleEvent(SuplaClientEvent.Lock)
     stateHolder.handleEvent(SuplaClientEvent.AddWizardFinished)
 

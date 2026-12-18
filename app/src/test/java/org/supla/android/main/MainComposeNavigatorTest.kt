@@ -59,4 +59,14 @@ class MainComposeNavigatorTest {
       MainRoute.UnlockApp(UnlockAction.AuthorizeApplication)
     )
   }
+
+  @Test
+  fun `status leaves a protected destination on the stack`() {
+    val backStack = NavBackStack<NavKey>(MainRoute.List, MainRoute.Profiles, MainRoute.EditProfile(42))
+    navigator.bind(backStack)
+
+    navigator.navigateToStatus()
+
+    assertThat(backStack).containsExactly(MainRoute.List, MainRoute.Profiles, MainRoute.EditProfile(42))
+  }
 }

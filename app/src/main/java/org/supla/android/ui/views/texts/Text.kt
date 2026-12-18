@@ -64,13 +64,15 @@ fun HeadlineMedium(
   stringRes: Int,
   modifier: Modifier = Modifier,
   color: Color = MaterialTheme.colorScheme.onSurface,
-  maxLines: Int = Int.MAX_VALUE
+  maxLines: Int = Int.MAX_VALUE,
+  textAlign: TextAlign? = null
 ) =
   HeadlineMedium(
     text = stringResource(stringRes),
     modifier = modifier,
     color = color,
-    maxLines = maxLines
+    maxLines = maxLines,
+    textAlign = textAlign
   )
 
 @Composable
@@ -78,14 +80,16 @@ fun HeadlineMedium(
   text: String,
   modifier: Modifier = Modifier,
   color: Color = MaterialTheme.colorScheme.onSurface,
-  maxLines: Int = Int.MAX_VALUE
+  maxLines: Int = Int.MAX_VALUE,
+  textAlign: TextAlign? = null
 ) =
   Text(
     text = text,
     style = MaterialTheme.typography.headlineMedium,
     color = color,
     modifier = modifier,
-    maxLines = maxLines
+    maxLines = maxLines,
+    textAlign = textAlign
   )
 
 @Composable

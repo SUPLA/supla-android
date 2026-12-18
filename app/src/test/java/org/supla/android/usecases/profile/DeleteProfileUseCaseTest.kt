@@ -125,8 +125,12 @@ class DeleteProfileUseCaseTest {
     }
     coVerify { encryptedPreferences.removeProfileCredentials(profileId) }
     confirmVerified(
-      profileRepository, activateProfileUseCase, widgetManager, deleteProfileRelatedDataUseCase,
-      singleCall, encryptedPreferences
+      profileRepository,
+      activateProfileUseCase,
+      widgetManager,
+      deleteProfileRelatedDataUseCase,
+      singleCall,
+      encryptedPreferences
     )
   }
 
@@ -178,8 +182,12 @@ class DeleteProfileUseCaseTest {
     }
     coVerify { encryptedPreferences.removeProfileCredentials(profileId) }
     confirmVerified(
-      profileRepository, activateProfileUseCase, widgetManager, deleteProfileRelatedDataUseCase,
-      singleCall, encryptedPreferences
+      profileRepository,
+      activateProfileUseCase,
+      widgetManager,
+      deleteProfileRelatedDataUseCase,
+      singleCall,
+      encryptedPreferences
     )
   }
 
@@ -225,8 +233,12 @@ class DeleteProfileUseCaseTest {
     }
     coVerify { encryptedPreferences.removeProfileCredentials(profileId) }
     confirmVerified(
-      profileRepository, activateProfileUseCase, widgetManager, deleteProfileRelatedDataUseCase,
-      singleCall, encryptedPreferences
+      profileRepository,
+      activateProfileUseCase,
+      widgetManager,
+      deleteProfileRelatedDataUseCase,
+      singleCall,
+      encryptedPreferences
     )
   }
 

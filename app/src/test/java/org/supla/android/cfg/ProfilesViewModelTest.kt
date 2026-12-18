@@ -29,6 +29,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.Before
 import org.junit.Test
 import org.supla.android.core.BaseViewModelTest
+import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
 import org.supla.android.data.model.general.LockScreenScope
 import org.supla.android.data.source.ProfileRepository
 import org.supla.android.data.source.local.entity.ProfileEntity
@@ -54,6 +55,9 @@ class ProfilesViewModelTest : BaseViewModelTest<ProfilesListState, ProfilesListV
 
   @MockK
   private lateinit var profileRepository: ProfileRepository
+
+  @MockK
+  private lateinit var stateHolder: SuplaClientStateHolder
 
   @MockK
   override lateinit var threading: SuplaThreading
@@ -105,7 +109,7 @@ class ProfilesViewModelTest : BaseViewModelTest<ProfilesListState, ProfilesListV
 
     // then
     assertThat(states).isEmpty()
-    assertThat(events).containsExactly(ProfilesListViewEvent.Finish)
+    assertThat(events).containsExactly(ProfilesListViewEvent.BackToStatus)
 
     verify {
       profileSessionManager.activateProfile(profileId, force = true, any(), any())

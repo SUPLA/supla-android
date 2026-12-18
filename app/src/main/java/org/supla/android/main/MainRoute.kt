@@ -21,6 +21,7 @@ import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 import org.supla.android.data.model.general.LockScreenScope
 import org.supla.android.data.source.runtime.ItemType
+import org.supla.android.features.deleteaccountweb.DeleteAccountWebFragment
 import org.supla.android.features.details.detailbase.base.DetailPage
 import org.supla.android.features.details.detailbase.base.ItemBundle
 import org.supla.android.features.lockscreen.UnlockAction
@@ -56,6 +57,34 @@ sealed interface MainRoute : NavKey {
 
   @Serializable
   data class Unlock(val unlockAction: UnlockAction) : MainRoute {
+    override val screenTakeoverAllowed: Boolean = false
+  }
+
+  @Serializable
+  data object FirstProfile : MainRoute {
+    override val screenTakeoverAllowed: Boolean = false
+  }
+
+  @Serializable
+  data object Profiles : MainRoute {
+    override val screenTakeoverAllowed: Boolean = false
+  }
+
+  @Serializable
+  data class EditProfile(val profileId: Long? = null) : MainRoute {
+    override val screenTakeoverAllowed: Boolean = false
+  }
+
+  @Serializable
+  data object CreateAccountWeb : MainRoute {
+    override val screenTakeoverAllowed: Boolean = false
+  }
+
+  @Serializable
+  data class DeleteAccountWeb(
+    val serverAddress: String?,
+    val destination: DeleteAccountWebFragment.EndDestination
+  ) : MainRoute {
     override val screenTakeoverAllowed: Boolean = false
   }
 

@@ -18,6 +18,7 @@ package org.supla.android.features.status
  */
 
 import android.Manifest
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -47,7 +48,7 @@ fun StatusScreen(
     eventHandler = { event ->
       when (event) {
         StatusViewEvent.NavigateToMain -> navigator.replaceTop(MainRoute.List)
-        StatusViewEvent.NavigateToProfiles -> navigator.navigateToProfiles()
+        StatusViewEvent.NavigateToProfiles -> navigator.navigateTo(MainRoute.Profiles)
       }
     }
   ) { viewState ->
@@ -57,7 +58,9 @@ fun StatusScreen(
     viewModel.View(
       viewState = viewState,
       onRequestLocalNetworkPermission = {
-        if (LocalNetworkPermission.status(context) != LocalNetworkPermission.Status.NotRequired) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN &&
+          LocalNetworkPermission.status(context) != LocalNetworkPermission.Status.NotRequired
+        ) {
           permissionLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
         }
       },

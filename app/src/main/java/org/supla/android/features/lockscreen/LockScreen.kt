@@ -29,6 +29,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import org.supla.android.R
 import org.supla.android.extensions.findActivity
 import org.supla.android.main.MainComposeNavigator
+import org.supla.android.main.MainRoute
 import org.supla.android.main.ViewModelHost
 import org.supla.android.ui.dialogs.AlertDialog
 import org.supla.android.ui.views.LoadingScrim
@@ -58,7 +59,7 @@ fun LockScreen(
   val biometricSubtitle = stringResource(R.string.biometric_prompt_subtitle)
 
   val context = LocalContext.current
-  BackHandler(enabled = true) {
+  BackHandler {
     when (unlockAction) {
       UnlockAction.AuthorizeApplication -> context.findActivity()?.finishAffinity() ?: navigator.back()
       UnlockAction.TurnOffPin,
@@ -124,11 +125,10 @@ private fun handleEvent(
         UnlockAction.TurnOffPin,
         UnlockAction.ConfirmAuthorizeAccounts,
         UnlockAction.ConfirmAuthorizeApplication -> navigator.back()
-        UnlockAction.AuthorizeAccountsCreate,
-        is UnlockAction.AuthorizeAccountsEdit -> {
-          // Handled by fragment (see LockScreenFragment)
-        }
+        UnlockAction.AuthorizeAccountsCreate -> navigator.replace(MainRoute.EditProfile())
+        is UnlockAction.AuthorizeAccountsEdit -> navigator.replace(MainRoute.EditProfile(unlockAction.profileId))
       }
+    LockScreenViewEvent.NavigateToFirstProfile -> navigator.replaceTop(MainRoute.FirstProfile)
     LockScreenViewEvent.ShowBiometricPrompt -> biometricLauncher()
   }
 }

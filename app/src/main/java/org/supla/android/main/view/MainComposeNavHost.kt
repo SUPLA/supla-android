@@ -34,11 +34,16 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.metadata
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import org.supla.android.R
 import org.supla.android.features.about.AboutScreen
 import org.supla.android.features.addwizard.AddWizardScreen
 import org.supla.android.features.androidauto.AndroidAutoItemsScreen
 import org.supla.android.features.androidauto.add.AddAndroidAutoItemScreen
 import org.supla.android.features.appsettings.SettingsScreen
+import org.supla.android.features.createaccount.CreateAccountScreen
+import org.supla.android.features.createaccountweb.CreateAccountFragmentScreen
+import org.supla.android.features.deleteaccountweb.DeleteAccountFragmentScreen
+import org.supla.android.features.deleteaccountweb.DeleteAccountWebFragment.Companion.bundle
 import org.supla.android.features.details.detailbase.base.DetailScreen
 import org.supla.android.features.details.electricitymeterdetail.settings.ElectricityMeterSettingsScreen
 import org.supla.android.features.details.impulsecounter.counterphoto.CounterPhotoScreen
@@ -57,12 +62,16 @@ import org.supla.android.features.nfc.list.NfcTagListScreen
 import org.supla.android.features.nfc.lock.LockNfcTagScreen
 import org.supla.android.features.notificationslog.NotificationsLogScreen
 import org.supla.android.features.pinsetup.PinSetupScreen
+import org.supla.android.features.profileslist.ProfilesListScreen
 import org.supla.android.features.schedulelist.ScheduleListScreen
 import org.supla.android.features.status.StatusScreen
 import org.supla.android.main.MainComposeNavigator
 import org.supla.android.main.MainRoute
 import org.supla.android.main.scaffold.BackScaffold
 import org.supla.android.main.scaffold.EmptyScreenScaffold
+import org.supla.android.main.scaffold.LocalScaffoldPadding
+import org.supla.android.main.topbar.ManageTopBar
+import org.supla.android.main.topbar.TopBarState
 import org.supla.android.main.topbar.topBarEntryProvider
 
 @Composable
@@ -92,6 +101,11 @@ fun MainComposeNavHost(
           entry<MainRoute.List> { MainListScreen(drawerState, navigator) }
           fadedEntry<MainRoute.UnlockApp> { EmptyScreenScaffold { LockScreen(it.unlockAction, navigator) } }
           fadedEntry<MainRoute.Unlock> { BackScaffold { LockScreen(it.unlockAction, navigator) } }
+          fadedEntry<MainRoute.FirstProfile> { BackScaffold { CreateAccountScreen(it) } }
+          fadedEntry<MainRoute.Profiles> { BackScaffold { ProfilesListScreen(navigator) } }
+          fadedEntry<MainRoute.EditProfile> { BackScaffold { CreateAccountScreen(it) } }
+          fadedEntry<MainRoute.CreateAccountWeb> { CreateAccountFragmentScreen() }
+          fadedEntry<MainRoute.DeleteAccountWeb> { DeleteAccountFragmentScreen(bundle(it.serverAddress, it.destination)) }
           fadedEntry<MainRoute.StandardDetail> { DetailScreen(it.item, it.pages) }
           fadedEntry<MainRoute.Settings> { BackScaffold { SettingsScreen(navigator) } }
           fadedEntry<MainRoute.AddWizard> { AddWizardScreen(navigator) }

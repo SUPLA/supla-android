@@ -25,6 +25,7 @@ interface SuplaSessionPlatform {
   fun scheduleInitialization()
   fun buildAndStartClient(password: String?): SuplaClientSharedApi
   fun reportClientStartFailure(error: Throwable)
+  fun isSameClient(current: SuplaClientSharedApi, finished: SuplaClientSharedApi): Boolean = current === finished
 }
 
 /** The platform delivers events and executes these operations on the same serial queue. */
@@ -98,7 +99,8 @@ class SuplaAppStateHolder(private val platform: SuplaSessionPlatform) {
   }
 
   private fun releaseFinishedClient(finishedClient: SuplaClientSharedApi): Boolean {
-    if (client !== finishedClient) return false
+    val currentClient = client ?: return false
+    if (!platform.isSameClient(currentClient, finishedClient)) return false
     client = null
     return true
   }

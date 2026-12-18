@@ -177,7 +177,7 @@ private fun DrawerContent(
       DrawerItem(
         iconRes = R.drawable.ic_menu_profiles,
         labelRes = R.string.profile_plural,
-        onNavigate = { navigator?.navigateToProfiles() }
+        onNavigate = { navigator?.navigateTo(MainRoute.Profiles) }
       )
       DrawerItem(
         iconRes = R.drawable.ic_menu_settings,

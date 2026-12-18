@@ -26,14 +26,6 @@ import android.net.Uri;
 import android.os.Build;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent;
-import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent.Cancel;
-import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent.Connecting;
-import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent.Finished;
-import org.supla.core.shared.data.model.suplaclient.SuplaClientState;
-import org.supla.core.shared.data.model.suplaclient.SuplaClientState.Reason;
-import org.supla.core.shared.data.model.suplaclient.SuplaClientState.Reason.NoNetwork;
-import org.supla.core.shared.data.model.suplaclient.SuplaClientState.Reason.VersionError;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -97,6 +89,14 @@ import org.supla.android.usecases.location.UpdateLocationUseCase;
 import org.supla.android.usecases.scene.SetScenesVisibleUseCase;
 import org.supla.android.usecases.scene.UpdateSceneStateUseCase;
 import org.supla.android.usecases.scene.UpdateSceneUseCase;
+import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent;
+import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent.Cancel;
+import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent.Connecting;
+import org.supla.core.shared.data.model.suplaclient.SuplaClientEvent.Finished;
+import org.supla.core.shared.data.model.suplaclient.SuplaClientState;
+import org.supla.core.shared.data.model.suplaclient.SuplaClientState.Reason;
+import org.supla.core.shared.data.model.suplaclient.SuplaClientState.Reason.NoNetwork;
+import org.supla.core.shared.data.model.suplaclient.SuplaClientState.Reason.VersionError;
 import org.supla.core.shared.data.model.suplaclient.SuplaResultCode;
 import org.supla.core.shared.infrastructure.messaging.SuplaClientMessage;
 import timber.log.Timber;
@@ -1026,7 +1026,8 @@ public class SuplaClient extends Thread implements SuplaClientApi {
 
     cancel();
     suplaClientStateHolder.handleEvent(
-        new SuplaClientEvent.Error(new SuplaClientState.Reason.RegisterError(registerError.ResultCode)));
+        new SuplaClientEvent.Error(
+            new SuplaClientState.Reason.RegisterError(registerError.ResultCode)));
   }
 
   private void onRegistrationEnabled(SuplaRegistrationEnabled registrationEnabled) {

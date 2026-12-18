@@ -19,6 +19,7 @@ package org.supla.android.features.createaccount
 
 import org.supla.android.core.ui.ViewState
 import org.supla.android.data.source.local.entity.ProfileEntity
+import org.supla.android.ui.dialogs.AlertDialogState
 import org.supla.android.usecases.profile.ProfileDto
 
 data class CreateAccountViewState(
@@ -27,21 +28,20 @@ data class CreateAccountViewState(
   val emailAddress: String = "",
   val authorizeByEmail: Boolean = true,
 
-  //
   val autoServerAddress: Boolean = true,
   val emailAddressServer: String = "",
 
-  //
   val accessIdentifier: String = "",
   val accessIdentifierPassword: String = "",
   val accessIdentifierServer: String = "",
 
-  //
   val profileNameVisible: Boolean = false,
   val deleteButtonVisible: Boolean = false,
 
-  //
-  val loading: Boolean = false
+  val loading: Boolean = false,
+
+  val alertState: AlertDialogState? = null,
+  val showRemoveAccountDialog: Boolean = false
 ) : ViewState() {
 
   fun toProfileDto() = ProfileDto(

@@ -21,11 +21,13 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.reactivex.rxjava3.core.Single
 import kotlinx.coroutines.launch
+import org.supla.android.R
 import org.supla.android.core.ui.BaseViewModel
 import org.supla.android.data.source.ProfileRepository
 import org.supla.android.extensions.subscribeBy
 import org.supla.android.features.deleteaccountweb.DeleteAccountWebFragment
 import org.supla.android.tools.SuplaThreading
+import org.supla.android.ui.dialogs.AlertDialogState
 import org.supla.android.usecases.profile.LoadProfileWithCredentialsUseCase
 import org.supla.android.usecases.profile.ProfileDto
 import org.supla.android.usecases.profile.ProfileSessionManager
@@ -39,7 +41,95 @@ class CreateAccountViewModel @Inject constructor(
   private val profileSessionManager: ProfileSessionManager,
   private val profileRepository: ProfileRepository,
   threading: SuplaThreading
-) : BaseViewModel<CreateAccountViewState, CreateAccountViewEvent>(CreateAccountViewState(), threading) {
+) : BaseViewModel<CreateAccountViewState, CreateAccountViewEvent>(CreateAccountViewState(), threading), CreateAccountViewScope {
+
+  private var profileId: Long? = null
+  private var firstProfile = false
+
+  fun onCreate(profileId: Long?, firstProfile: Boolean) {
+    this.profileId = profileId
+    this.firstProfile = firstProfile
+    loadProfile(profileId)
+  }
+
+  fun onBack() {
+    if (!currentState().loading) sendEvent(CreateAccountViewEvent.Close)
+  }
+
+  override fun onSave() = saveProfile(profileId)
+
+  override fun removeProfileLocally() {
+    profileId?.let { id ->
+      updateState { state ->
+        state.copy(
+          loading = true,
+          showRemoveAccountDialog = false
+        )
+      }
+      profileSessionManager.deleteProfile(
+        id = id,
+        onSuccess = {
+          updateState { state -> state.copy(loading = false) }
+          if (it.noAccountsRegistered) {
+            sendEvent(CreateAccountViewEvent.RestartFlow)
+          } else {
+            sendEvent(CreateAccountViewEvent.Close)
+          }
+        },
+        onError = {
+          updateState {
+            it.copy(
+              loading = false,
+              alertState = alertState(
+                title = R.string.form_error,
+                message = R.string.form_profile_removal_failure
+              )
+            )
+          }
+        }
+      )
+    }
+  }
+
+  override fun removeProfileWithCloud() {
+    profileId?.let { id ->
+      updateState { state ->
+        state.copy(
+          loading = true,
+          showRemoveAccountDialog = false
+        )
+      }
+      profileSessionManager.deleteProfile(
+        id = id,
+        onSuccess = {
+          updateState { state -> state.copy(loading = false) }
+
+          val destination = if (it.noAccountsRegistered) {
+            DeleteAccountWebFragment.EndDestination.RESTART
+          } else {
+            DeleteAccountWebFragment.EndDestination.CLOSE
+          }
+
+          sendEvent(CreateAccountViewEvent.NavigateToWebRemoval(it.serverAddress, destination))
+        },
+        onError = {
+          updateState {
+            it.copy(
+              loading = false,
+              alertState = alertState(
+                title = R.string.form_error,
+                message = R.string.form_profile_removal_failure
+              )
+            )
+          }
+        }
+      )
+    }
+  }
+
+  override fun hideRemoveAccountDialog() {
+    updateState { it.copy(showRemoveAccountDialog = false) }
+  }
 
   fun loadProfile(profileId: Long?) {
     profileRepository.findAllProfiles()
@@ -81,48 +171,55 @@ class CreateAccountViewModel @Inject constructor(
     }
   }
 
-  fun changeMode(advancedMode: Boolean) {
+  override fun changeMode(advancedMode: Boolean) {
     updateState { it.copy(advancedMode = advancedMode) }
 
     if (!advancedMode && (!currentState().authorizeByEmail || !currentState().autoServerAddress)) {
-      sendEvent(CreateAccountViewEvent.ShowBasicModeUnavailableDialog)
-      updateState { it.copy(advancedMode = true) }
+      updateState {
+        it.copy(
+          advancedMode = true,
+          alertState = alertState(
+            title = R.string.basic_profile_warning,
+            message = R.string.basic_config_unavailable,
+          )
+        )
+      }
     }
   }
 
-  fun changeProfileName(profileName: String) {
+  override fun changeProfileName(profileName: String) {
     updateState { it.copy(accountName = profileName) }
   }
 
-  fun changeEmail(email: String) {
+  override fun changeEmail(email: String) {
     updateState { it.copy(emailAddress = email) }
   }
 
-  fun changeAuthorizeByEmail(authorizeByEmail: Boolean) {
+  override fun changeAuthorizeByEmail(authorizeByEmail: Boolean) {
     updateState { it.copy(authorizeByEmail = authorizeByEmail) }
   }
 
-  fun changeEmailAddressServer(server: String) {
+  override fun changeEmailAddressServer(server: String) {
     updateState { it.copy(emailAddressServer = server) }
   }
 
-  fun changeAccessIdentifier(identifier: String) {
+  override fun changeAccessIdentifier(identifier: String) {
     updateState { it.copy(accessIdentifier = identifier) }
   }
 
-  fun changeAccessIdentifierPassword(password: String) {
+  override fun changeAccessIdentifierPassword(password: String) {
     updateState { it.copy(accessIdentifierPassword = password) }
   }
 
-  fun changeAccessIdentifierServer(server: String) {
+  override fun changeAccessIdentifierServer(server: String) {
     updateState { it.copy(accessIdentifierServer = server) }
   }
 
-  fun createAccount() {
+  override fun createAccount() {
     sendEvent(CreateAccountViewEvent.NavigateToCreateAccount)
   }
 
-  fun toggleServerAutoDiscovery() {
+  override fun toggleServerAutoDiscovery() {
     val currentState = currentState()
     val newState =
       if (currentState.autoServerAddress && currentState.emailAddressServer == "" && currentState.emailAddress.isNotEmpty()) {
@@ -147,7 +244,7 @@ class CreateAccountViewModel @Inject constructor(
       .flatMapCompletable(profileSessionManager::saveProfile)
       .attach()
       .subscribeBy(
-        onComplete = { sendEvent(CreateAccountViewEvent.Close) },
+        onComplete = { sendEvent(if (firstProfile) CreateAccountViewEvent.NavigateToStatus else CreateAccountViewEvent.Close) },
         onError = this::handleSaveError
       )
       .disposeBySelf()
@@ -165,18 +262,28 @@ class CreateAccountViewModel @Inject constructor(
         .map { currentState().profileDtoFrom(it) }
     }
 
-  private fun handleSaveError(error: Throwable) = when (error) {
-    is SaveProfileUseCase.SaveAccountException.EmptyName ->
-      sendEvent(CreateAccountViewEvent.ShowEmptyNameDialog)
-    is SaveProfileUseCase.SaveAccountException.DuplicatedName ->
-      sendEvent(CreateAccountViewEvent.ShowDuplicatedNameDialog)
-    is SaveProfileUseCase.SaveAccountException.DataIncomplete ->
-      sendEvent(CreateAccountViewEvent.ShowRequiredDataMissingDialog)
-    else -> sendEvent(CreateAccountViewEvent.ShowUnknownErrorDialog)
+  private fun handleSaveError(error: Throwable) {
+    val message = when (error) {
+      is SaveProfileUseCase.SaveAccountException.EmptyName ->
+        R.string.form_profile_name_missing
+      is SaveProfileUseCase.SaveAccountException.DuplicatedName ->
+        R.string.form_profile_duplicate
+      is SaveProfileUseCase.SaveAccountException.DataIncomplete ->
+        R.string.form_profile_required_data_missing
+      else -> R.string.general_failure
+    }
+
+    updateState {
+      it.copy(alertState = alertState(title = R.string.form_error, message = message))
+    }
   }
 
-  fun onDeleteProfile() {
-    sendEvent(CreateAccountViewEvent.ConfirmDelete)
+  override fun onDeleteProfile() {
+    updateState { it.copy(showRemoveAccountDialog = true) }
+  }
+
+  override fun hideAlertDialog() {
+    updateState { it.copy(alertState = null) }
   }
 
   fun deleteProfile(profileId: Long?) {
@@ -185,7 +292,13 @@ class CreateAccountViewModel @Inject constructor(
       profileSessionManager.deleteProfile(
         id = id,
         onSuccess = {
-          setLoading(false)
+          updateState { state ->
+            state.copy(
+              loading = false,
+              showRemoveAccountDialog = false
+            )
+          }
+
           if (it.noAccountsRegistered) {
             sendEvent(CreateAccountViewEvent.RestartFlow)
           } else {
@@ -193,31 +306,15 @@ class CreateAccountViewModel @Inject constructor(
           }
         },
         onError = {
-          setLoading(false)
-          sendEvent(CreateAccountViewEvent.ShowRemovalFailureDialog)
-        }
-      )
-    }
-  }
-
-  fun deleteProfileWithCloud(profileId: Long?) {
-    profileId?.let { id ->
-      setLoading(true)
-      profileSessionManager.deleteProfile(
-        id = id,
-        onSuccess = {
-          setLoading(false)
-          val destination = if (it.noAccountsRegistered) {
-            DeleteAccountWebFragment.EndDestination.RESTART
-          } else {
-            DeleteAccountWebFragment.EndDestination.CLOSE
+          updateState {
+            it.copy(
+              loading = false,
+              alertState = alertState(
+                title = R.string.form_error,
+                message = R.string.form_profile_removal_failure
+              )
+            )
           }
-
-          sendEvent(CreateAccountViewEvent.NavigateToWebRemoval(it.serverAddress, destination))
-        },
-        onError = {
-          setLoading(false)
-          sendEvent(CreateAccountViewEvent.ShowRemovalFailureDialog)
         }
       )
     }
@@ -229,3 +326,14 @@ class CreateAccountViewModel @Inject constructor(
     this.toString()
   }
 }
+
+private fun alertState(
+  title: Int,
+  message: Int
+): AlertDialogState =
+  AlertDialogState(
+    title = title,
+    message = message,
+    positiveButtonTitle = android.R.string.ok,
+    negativeButtonTitle = null
+  )

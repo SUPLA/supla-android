@@ -18,13 +18,14 @@ package org.supla.android.features.deleteaccountweb
  */
 
 import android.os.Bundle
+import android.view.View
 import androidx.activity.OnBackPressedCallback
-import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.supla.android.R
 import org.supla.android.features.webcontent.WebContentFragment
-import org.supla.android.navigator.CfgActivityNavigator
+import org.supla.android.main.MainComposeNavigator
+import org.supla.android.main.MainRoute
 import java.io.Serializable
 import javax.inject.Inject
 
@@ -43,14 +44,14 @@ class DeleteAccountWebFragment : WebContentFragment<DeleteAccountWebViewState, D
   private val destination: EndDestination? by lazy { arguments?.getSerializable(ARG_DESTINATION) as? EndDestination }
 
   @Inject
-  lateinit var navigator: CfgActivityNavigator
+  lateinit var navigator: MainComposeNavigator
 
-  override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
+  override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    super.onViewCreated(view, savedInstanceState)
 
     val onBackPressedCallback = object : OnBackPressedCallback(destination == EndDestination.RESTART) {
       override fun handleOnBackPressed() {
-        navigator.restartAppStack()
+        navigator.replaceTop(MainRoute.FirstProfile)
       }
     }
     requireActivity().onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
@@ -60,8 +61,8 @@ class DeleteAccountWebFragment : WebContentFragment<DeleteAccountWebViewState, D
     when (event) {
       DeleteAccountWebViewEvent.CloseClicked -> {
         when (destination) {
-          EndDestination.RESTART -> navigator.restartAppStack()
-          else -> navigator.navigateToMain()
+          EndDestination.RESTART -> navigator.replaceTop(MainRoute.FirstProfile)
+          else -> navigator.back()
         }
       }
     }
