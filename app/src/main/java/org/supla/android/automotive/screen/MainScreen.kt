@@ -17,6 +17,7 @@ package org.supla.android.automotive.screen
  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
 
+import android.graphics.Bitmap
 import android.graphics.drawable.Icon
 import androidx.annotation.StringRes
 import androidx.car.app.CarContext
@@ -146,11 +147,11 @@ class MainScreen(
 
       val imageId = item.icon(getChannelIconUseCase, getSceneIconUseCase)
       if (imageId.userImage) {
-        val bitmap = ImageCache.getBitmapForAuto(carContext, imageId, true)
-        IconCompat.createFromIcon(carContext, Icon.createWithBitmap(bitmap))
-          .let { icon ->
-            gridItem.setImage(CarIcon.Builder(icon).build())
-          }
+        val cachedBitmap = ImageCache.getBitmapForAuto(carContext, imageId, true)
+        // Android Auto can show an error icon when given the cached bitmap directly.
+        val bitmap = cachedBitmap.copy(Bitmap.Config.ARGB_8888, false) ?: cachedBitmap
+        val icon = IconCompat.createWithBitmap(bitmap)
+        gridItem.setImage(CarIcon.Builder(icon).build())
       } else {
         IconCompat.createFromIcon(carContext, Icon.createWithResource(carContext, imageId.id)).let { icon ->
           gridItem.setImage(CarIcon.Builder(icon).setTint(PRIMARY).build())
