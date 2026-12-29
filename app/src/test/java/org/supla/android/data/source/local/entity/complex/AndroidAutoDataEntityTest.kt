@@ -70,6 +70,16 @@ class AndroidAutoDataEntityTest {
   }
 
   @Test
+  fun `should use inactive state for offline channel icon`() {
+    val light = item(SuplaFunction.LIGHTSWITCH, closed = true, status = SuplaChannelAvailabilityStatus.OFFLINE)
+    val gate = item(SuplaFunction.CONTROLLING_THE_GATE, status = SuplaChannelAvailabilityStatus.OFFLINE)
+
+    assertEquals(GetChannelStateUseCase.getOfflineState(SuplaFunction.LIGHTSWITCH), light.offlineState)
+    assertEquals(ChannelState.Value.OFF, light.offlineState?.value)
+    assertEquals(GetChannelStateUseCase.getOfflineState(SuplaFunction.CONTROLLING_THE_GATE), gate.offlineState)
+  }
+
+  @Test
   fun `should not get state of group or scene`() {
     val item = AndroidAutoDataEntity(null, null, mockk(), null, mockk(), mockk())
 

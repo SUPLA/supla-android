@@ -25,6 +25,7 @@ import org.supla.android.data.source.local.entity.ChannelGroupEntity
 import org.supla.android.data.source.local.entity.ChannelValueEntity
 import org.supla.android.data.source.local.entity.ProfileEntity
 import org.supla.android.data.source.local.entity.SceneEntity
+import org.supla.android.data.source.remote.hvac.ThermostatSubfunction
 import org.supla.android.images.ImageId
 import org.supla.android.lib.SuplaChannelValue.SUBV_TYPE_SENSOR
 import org.supla.android.lib.actions.SubjectType
@@ -56,6 +57,14 @@ data class AndroidAutoDataEntity(
 
   val isOffline: Boolean
     get() = channelValueEntity?.status?.offline == true
+
+  val offlineState: ChannelState?
+    get() = channelEntity?.let {
+      GetChannelStateUseCase.getOfflineState(it.function, thermostatSubfunction)
+    }
+
+  private val thermostatSubfunction: ThermostatSubfunction?
+    get() = channelEntity?.function?.hasThermostatSubfunction?.forTrue { channelValueEntity?.asThermostatValue()?.subfunction }
 
   /**
    * State reported by the device or null if it is not known - groups, scenes, offline channels and gates without opening sensor.

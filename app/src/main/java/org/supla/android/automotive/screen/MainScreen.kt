@@ -175,7 +175,7 @@ class MainScreen(
       val isOffline = isLive && item.isOffline
       val channelState = if (isLive) item.currentState(getChannelStateUseCase) else null
 
-      val imageId = item.icon(getChannelIconUseCase, getSceneIconUseCase, channelState)
+      val imageId = item.icon(getChannelIconUseCase, getSceneIconUseCase, if (isOffline) item.offlineState else channelState)
       if (imageId.userImage) {
         val cachedBitmap = ImageCache.getBitmapForAuto(carContext, imageId, true)
         // Android Auto can show an error icon when given the cached bitmap directly.
@@ -202,7 +202,7 @@ class MainScreen(
 
   private fun getTint(channelState: ChannelState?, isOffline: Boolean): CarColor =
     if (isOffline) {
-      CarColor.SECONDARY
+      carContext.getColor(R.color.on_surface_variant).let { CarColor.createCustom(it, it) }
     } else {
       when (channelState?.value) {
         ChannelState.Value.OPEN,
