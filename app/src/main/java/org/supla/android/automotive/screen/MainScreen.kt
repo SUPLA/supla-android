@@ -23,7 +23,7 @@ import androidx.annotation.StringRes
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
 import androidx.car.app.model.Action
-import androidx.car.app.model.CarColor.PRIMARY
+import androidx.car.app.model.CarColor
 import androidx.car.app.model.CarIcon
 import androidx.car.app.model.GridItem
 import androidx.car.app.model.GridTemplate
@@ -45,7 +45,10 @@ import org.supla.android.R
 import org.supla.android.core.infrastructure.DateProvider
 import org.supla.android.core.infrastructure.TextToSpeechHelper
 import org.supla.android.core.infrastructure.suplaclient.SingleCallProvider
+import org.supla.android.core.networking.suplaclient.SuplaClientState
+import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
 import org.supla.android.core.storage.ApplicationPreferences
+import org.supla.android.data.model.general.ChannelState
 import org.supla.android.data.source.AndroidAutoItemRepository
 import org.supla.android.data.source.local.entity.AndroidAutoItemEntity
 import org.supla.android.data.source.local.entity.complex.AndroidAutoDataEntity
@@ -55,6 +58,7 @@ import org.supla.android.images.ImageCache
 import org.supla.android.lib.actions.ActionParameters
 import org.supla.android.lib.singlecall.SingleCall
 import org.supla.android.tools.SuplaThreading
+import org.supla.android.usecases.channel.GetChannelStateUseCase
 import org.supla.android.usecases.icon.GetChannelIconUseCase
 import org.supla.android.usecases.icon.GetSceneIconUseCase
 import timber.log.Timber
@@ -65,6 +69,8 @@ class MainScreen(
   private val androidAutoItemRepository: AndroidAutoItemRepository,
   private val getChannelIconUseCase: GetChannelIconUseCase,
   private val getSceneIconUseCase: GetSceneIconUseCase,
+  private val getChannelStateUseCase: GetChannelStateUseCase,
+  private val suplaClientStateHolder: SuplaClientStateHolder,
   private val singleCallProvider: SingleCallProvider,
   private val preferences: ApplicationPreferences,
   private val threading: SuplaThreading,
@@ -95,6 +101,7 @@ class MainScreen(
 
   init {
     observeAndroidAutoItems()
+    observeConnection()
     lifecycle.addObserver(observer)
   }
 
@@ -103,13 +110,31 @@ class MainScreen(
     invalidate()
     disposables.add(
       androidAutoItemRepository.findAll()
-        .throttleLatest(5, TimeUnit.SECONDS, true)
+        // The query emits after every channel update, also of channels which are not on the screen.
+        .distinctUntilChanged()
+        .throttleLatest(1, TimeUnit.SECONDS, true)
         .subscribeOn(threading.schedulers.io)
         .observeOn(threading.schedulers.ui)
         .subscribeBy(
           onNext = { items ->
             state.items = items
             state.loading = false
+            invalidate()
+          }
+        )
+    )
+  }
+
+  private fun observeConnection() {
+    disposables.add(
+      suplaClientStateHolder.state()
+        .map { it is SuplaClientState.Connected }
+        .distinctUntilChanged()
+        .subscribeOn(threading.schedulers.io)
+        .observeOn(threading.schedulers.ui)
+        .subscribeBy(
+          onNext = { connected ->
+            state.connected = connected
             invalidate()
           }
         )
@@ -145,7 +170,12 @@ class MainScreen(
       val gridItem = GridItem.Builder()
         .setTitle(item.androidAutoItemEntity.caption)
 
-      val imageId = item.icon(getChannelIconUseCase, getSceneIconUseCase)
+      // Only channels of the active profile are updated, for others the stored state may be outdated.
+      val isLive = state.connected && item.profileEntity.active
+      val isOffline = isLive && item.isOffline
+      val channelState = if (isLive) item.currentState(getChannelStateUseCase) else null
+
+      val imageId = item.icon(getChannelIconUseCase, getSceneIconUseCase, channelState)
       if (imageId.userImage) {
         val cachedBitmap = ImageCache.getBitmapForAuto(carContext, imageId, true)
         // Android Auto can show an error icon when given the cached bitmap directly.
@@ -154,14 +184,13 @@ class MainScreen(
         gridItem.setImage(CarIcon.Builder(icon).build())
       } else {
         IconCompat.createFromIcon(carContext, Icon.createWithResource(carContext, imageId.id)).let { icon ->
-          gridItem.setImage(CarIcon.Builder(icon).setTint(PRIMARY).build())
+          gridItem.setImage(CarIcon.Builder(icon).setTint(getTint(channelState, isOffline)).build())
         }
       }
 
       val status = state.actionStatuses[item.androidAutoItemEntity.id]
-      val text = status?.let(carContext::getString)
-        ?: carContext.getString(item.androidAutoItemEntity.subjectType.nameRes).ucFirst()
-      gridItem.setText(text)
+      val textRes = status ?: getStateText(channelState, isOffline) ?: item.androidAutoItemEntity.defaultText
+      gridItem.setText(carContext.getString(textRes).ucFirst())
 
       gridItem.setOnClickListener { executeAction(item) }
 
@@ -170,6 +199,35 @@ class MainScreen(
 
     return list.build()
   }
+
+  private fun getTint(channelState: ChannelState?, isOffline: Boolean): CarColor =
+    if (isOffline) {
+      CarColor.SECONDARY
+    } else {
+      when (channelState?.value) {
+        ChannelState.Value.OPEN,
+        ChannelState.Value.PARTIALLY_OPENED,
+        ChannelState.Value.ON -> CarColor.YELLOW
+        else -> CarColor.PRIMARY
+      }
+    }
+
+  private fun getStateText(channelState: ChannelState?, isOffline: Boolean): Int? =
+    if (isOffline) {
+      R.string.offline
+    } else {
+      when (channelState?.value) {
+        ChannelState.Value.OPEN -> R.string.android_auto_state_open
+        ChannelState.Value.PARTIALLY_OPENED -> R.string.android_auto_state_partially_open
+        ChannelState.Value.CLOSED -> R.string.android_auto_state_closed
+        ChannelState.Value.ON -> R.string.android_auto_state_on
+        ChannelState.Value.OFF -> R.string.android_auto_state_off
+        else -> null
+      }
+    }
+
+  private val AndroidAutoItemEntity.defaultText: Int
+    get() = action.nameRes ?: subjectType.nameRes
 
   private fun executeAction(item: AndroidAutoDataEntity) {
     val tile = item.androidAutoItemEntity
@@ -224,5 +282,6 @@ class MainScreen(
 private data class MainScreenState(
   var items: List<AndroidAutoDataEntity> = emptyList(),
   var loading: Boolean = true,
+  var connected: Boolean = false,
   val actionStatuses: MutableMap<Long, Int> = mutableMapOf()
 )

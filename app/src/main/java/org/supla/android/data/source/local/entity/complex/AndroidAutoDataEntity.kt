@@ -26,10 +26,12 @@ import org.supla.android.data.source.local.entity.ChannelValueEntity
 import org.supla.android.data.source.local.entity.ProfileEntity
 import org.supla.android.data.source.local.entity.SceneEntity
 import org.supla.android.images.ImageId
+import org.supla.android.lib.SuplaChannelValue.SUBV_TYPE_SENSOR
 import org.supla.android.lib.actions.SubjectType
 import org.supla.android.usecases.channel.GetChannelStateUseCase
 import org.supla.android.usecases.icon.GetChannelIconUseCase
 import org.supla.android.usecases.icon.GetSceneIconUseCase
+import org.supla.core.shared.data.model.general.SuplaFunction
 import org.supla.core.shared.extensions.forTrue
 
 data class AndroidAutoDataEntity(
@@ -41,11 +43,40 @@ data class AndroidAutoDataEntity(
   @Embedded(prefix = "profile_") val profileEntity: ProfileEntity,
   @Embedded(prefix = "item_") val androidAutoItemEntity: AndroidAutoItemEntity
 ) {
-  fun icon(getChannelIconUseCase: GetChannelIconUseCase, getSceneIconUseCase: GetSceneIconUseCase): ImageId =
+  fun icon(
+    getChannelIconUseCase: GetChannelIconUseCase,
+    getSceneIconUseCase: GetSceneIconUseCase,
+    currentState: ChannelState? = null
+  ): ImageId =
     when (androidAutoItemEntity.subjectType) {
       SubjectType.GROUP -> getChannelIconUseCase.forState(groupEntity!!, state)
       SubjectType.SCENE -> getSceneIconUseCase(sceneEntity!!)
-      SubjectType.CHANNEL -> getChannelIconUseCase.forState(channelEntity!!, state)
+      SubjectType.CHANNEL -> getChannelIconUseCase.forState(channelEntity!!, currentState ?: state)
+    }
+
+  val isOffline: Boolean
+    get() = channelValueEntity?.status?.offline == true
+
+  /**
+   * State reported by the device or null if it is not known - groups, scenes, offline channels and gates without opening sensor.
+   */
+  fun currentState(getChannelStateUseCase: GetChannelStateUseCase): ChannelState? {
+    val channel = channelEntity ?: return null
+    val value = channelValueEntity ?: return null
+
+    if (value.status.offline) return null
+    if (channel.function.stateFromSensor && value.subValueType.toInt() != SUBV_TYPE_SENSOR) return null
+
+    return getChannelStateUseCase(channel, value)
+  }
+
+  private val SuplaFunction.stateFromSensor: Boolean
+    get() = when (this) {
+      SuplaFunction.CONTROLLING_THE_GATEWAY_LOCK,
+      SuplaFunction.CONTROLLING_THE_GATE,
+      SuplaFunction.CONTROLLING_THE_GARAGE_DOOR,
+      SuplaFunction.CONTROLLING_THE_DOOR_LOCK -> true
+      else -> false
     }
 
   private val state: ChannelState

@@ -755,6 +755,11 @@
   <string name="scene_inactive">Scena jest nieaktywna</string>
   <string name="android_auto_error">Wykonanie nie powiodło się</string>
   <string name="android_auto_play_messages">Odtwarzaj komunikaty</string>
+  <string name="android_auto_state_open">otwarte</string>
+  <string name="android_auto_state_partially_open">częściowo otwarte</string>
+  <string name="android_auto_state_closed">zamknięte</string>
+  <string name="android_auto_state_on">włączone</string>
+  <string name="android_auto_state_off">wyłączone</string>
   <string name="widget_not_supported">Wybrany kanał nie jest wspierany.</string>
   <string name="widget_update_time_long">Aktualizacja: %1$s</string>
   <string name="widget_no_value">Brak wartości</string>

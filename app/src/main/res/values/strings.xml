@@ -777,6 +777,11 @@
   <string name="scene_inactive">Scene is inactive</string>
   <string name="android_auto_error" translatable="false">Execution failed</string>
   <string name="android_auto_play_messages" translatable="false">Play messages</string>
+  <string name="android_auto_state_open" translatable="false">@string/state_opened</string>
+  <string name="android_auto_state_partially_open" translatable="false">@string/state_partially_opened</string>
+  <string name="android_auto_state_closed" translatable="false">@string/state_closed</string>
+  <string name="android_auto_state_on" translatable="false">@string/details_timer_device_on</string>
+  <string name="android_auto_state_off" translatable="false">@string/details_timer_device_off</string>
   <string name="widget_not_supported" translatable="false">Selected channel is not supported.</string>
   <string name="widget_update_time_long" translatable="false">Update time: %1$s</string>
   <string name="widget_no_value" translatable="false">No value available</string>
