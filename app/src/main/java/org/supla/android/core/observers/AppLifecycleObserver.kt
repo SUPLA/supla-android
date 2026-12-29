@@ -35,14 +35,21 @@ class AppLifecycleObserver @Inject constructor(
   private val suplaClientStateHolder: SuplaClientStateHolder,
 ) : DefaultLifecycleObserver {
 
+  // The app process and the Android Auto session, the connection is kept as long as any of them is started.
+  private val startedOwners = mutableSetOf<LifecycleOwner>()
+
   override fun onStart(owner: LifecycleOwner) {
     super.onStart(owner)
+    startedOwners.add(owner)
     WorkManager.getInstance(context).cancelUniqueWork(FinishConnectionWorker.NAME)
     suplaClientStateHolder.handleEvent(SuplaClientEvent.OnStart)
   }
 
   override fun onStop(owner: LifecycleOwner) {
     super.onStop(owner)
+    startedOwners.remove(owner)
+    if (startedOwners.isNotEmpty()) return
+
     WorkManager.getInstance(context).enqueueUniqueWork(
       FinishConnectionWorker.NAME,
       ExistingWorkPolicy.REPLACE,

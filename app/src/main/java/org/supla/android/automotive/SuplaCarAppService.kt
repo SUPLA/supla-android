@@ -26,9 +26,12 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.supla.android.automotive.screen.MainScreen
 import org.supla.android.core.infrastructure.DateProvider
 import org.supla.android.core.infrastructure.suplaclient.SingleCallProvider
+import org.supla.android.core.networking.suplaclient.SuplaClientStateHolder
+import org.supla.android.core.observers.AppLifecycleObserver
 import org.supla.android.core.storage.ApplicationPreferences
 import org.supla.android.data.source.AndroidAutoItemRepository
 import org.supla.android.tools.SuplaThreading
+import org.supla.android.usecases.channel.GetChannelStateUseCase
 import org.supla.android.usecases.icon.GetChannelIconUseCase
 import org.supla.android.usecases.icon.GetSceneIconUseCase
 import javax.inject.Inject
@@ -52,6 +55,15 @@ class SuplaCarAppService : CarAppService() {
   lateinit var getChannelIconUseCase: GetChannelIconUseCase
 
   @Inject
+  lateinit var getChannelStateUseCase: GetChannelStateUseCase
+
+  @Inject
+  lateinit var suplaClientStateHolder: SuplaClientStateHolder
+
+  @Inject
+  lateinit var appLifecycleObserver: AppLifecycleObserver
+
+  @Inject
   lateinit var dateProvider: DateProvider
 
   @Inject
@@ -66,11 +78,13 @@ class SuplaCarAppService : CarAppService() {
       androidAutoItemRepository,
       getChannelIconUseCase,
       getSceneIconUseCase,
+      getChannelStateUseCase,
+      suplaClientStateHolder,
       singleCallProvider,
       threading,
       dateProvider,
       preferences
-    )
+    ).also { it.lifecycle.addObserver(appLifecycleObserver) }
   }
 }
 
@@ -78,6 +92,8 @@ class SuplaSession(
   private val androidAutoItemRepository: AndroidAutoItemRepository,
   private val getChannelIconUseCase: GetChannelIconUseCase,
   private val getSceneIconUseCase: GetSceneIconUseCase,
+  private val getChannelStateUseCase: GetChannelStateUseCase,
+  private val suplaClientStateHolder: SuplaClientStateHolder,
   private val singleCallProvider: SingleCallProvider,
   private val threading: SuplaThreading,
   private val dateProvider: DateProvider,
@@ -89,6 +105,8 @@ class SuplaSession(
       androidAutoItemRepository = androidAutoItemRepository,
       getChannelIconUseCase = getChannelIconUseCase,
       getSceneIconUseCase = getSceneIconUseCase,
+      getChannelStateUseCase = getChannelStateUseCase,
+      suplaClientStateHolder = suplaClientStateHolder,
       singleCallProvider = singleCallProvider,
       threading = threading,
       carContext = carContext,
